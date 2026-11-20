@@ -1,0 +1,32 @@
+// Front door: routes registered in routes.go run in Go; every other request is
+// proxied to the legacy app (Strangler Fig).
+package main
+
+import (
+	"log"
+	"net/http"
+	"net/http/httputil"
+	"net/url"
+	"os"
+)
+
+func main() {
+	legacy, err := url.Parse(getenv("LEGACY_URL", "{{LEGACY_URL}}"))
+	if err != nil {
+		log.Fatalf("LEGACY_URL: %v", err)
+	}
+	mux := http.NewServeMux()
+	registerRoutes(mux)
+	mux.Handle("/", httputil.NewSingleHostReverseProxy(legacy)) // not ported yet
+
+	addr := getenv("ADDR", ":8080")
+	log.Printf("listening on %s, legacy app at %s", addr, legacy)
+	log.Fatal(http.ListenAndServe(addr, mux))
+}
+
+func getenv(key, fallback string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return fallback
+}

@@ -1,0 +1,31 @@
+# Porting this app to Go with go-anything
+
+This is a Go front door. Routes registered in `routes.go` run in Go; every other
+request is proxied to the legacy app at `LEGACY_URL` ({{LEGACY_URL}}).
+`.go-anything/fixtures/` holds recorded real traffic: each file is one request and
+the exact response the legacy app gave.
+
+## The loop
+
+1. Pick ONE route that is not ported yet. Read its fixtures to learn the inputs and
+   the exact status, `Content-Type` and body it must return.
+2. Port it to Go: register it in `routes.go` with its method (`"GET /api/search"`),
+   handler code in its own file.
+3. Build and start the front door (the legacy app must be running too):
+   `go build -o app . && ./app &`
+4. `go-anything verify --target http://localhost:8080 --only /that/route`
+5. Do not start another route until verify exits 0. Then run `go-anything verify`
+   with no `--only` to catch regressions in the routes already ported.
+
+## Rules
+
+- Never edit fixtures to make verify pass.
+- If a field is truly nondeterministic (ids, timestamps, random tokens), add a
+  regex to `masks` or a key to `ignore_json_keys` in `.go-anything/config.json`,
+  and say which and why. First confirm it: verify against the legacy app itself
+  (`--target {{LEGACY_URL}}`) shows the same mismatch.
+- Routes that write (POST/PUT/DELETE) replay in recorded order: reset the legacy
+  database to its state at record time before each verify run.
+- Auth headers in fixtures read `REDACTED`. If a route needs auth, verify with test
+  credentials: `go-anything verify -H "Authorization: Bearer <test token>"`.
+- Standard library first. Add a dependency only when it saves real code.
