@@ -72,9 +72,15 @@ func newRecorder(target *url.URL, dir string, start int64, keepSecrets bool) htt
 			return
 		}
 		reqHeaders, respHeaders := r.Header.Clone(), w.Header().Clone()
+		reqBody, respBody := body, c.body.Bytes()
 		if !keepSecrets {
 			redact(reqHeaders)
 			redact(respHeaders)
+			reqBody = redactBody(reqBody, r.Header.Get("Content-Type"))
+			respBody = redactBody(respBody, respHeaders.Get("Content-Type"))
+		}
+		if loc := respHeaders.Get("Location"); loc != "" {
+			respHeaders.Set("Location", relLocation(loc, target.Host, r.Host))
 		}
 		// Numbered on completion, so replay order follows the order state changed.
 		n := seq.Add(1)
@@ -83,8 +89,8 @@ func newRecorder(target *url.URL, dir string, start int64, keepSecrets bool) htt
 			Method:    r.Method,
 			Path:      r.URL.RequestURI(),
 			Headers:   reqHeaders,
-			Body:      body,
-			Expected:  Response{Status: c.status(), Headers: respHeaders, Body: c.body.Bytes()},
+			Body:      reqBody,
+			Expected:  Response{Status: c.status(), Headers: respHeaders, Body: respBody},
 			LatencyMS: time.Since(began).Milliseconds(),
 		}
 		if err := writeFixture(dir, f); err != nil {

@@ -1,10 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"io"
+	"mime"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -28,6 +32,97 @@ func redact(h http.Header) {
 			h[k] = []string{redacted}
 		}
 	}
+}
+
+// secretFields are body keys (JSON objects at any depth, or form fields) whose values
+// are replaced with REDACTED. Names are compared lowercased with "_" and "-" removed.
+var secretFields = map[string]bool{
+	"password": true, "passwd": true, "secret": true, "clientsecret": true, "token": true,
+	"accesstoken": true, "refreshtoken": true, "idtoken": true, "apikey": true,
+	"privatekey": true, "cardnumber": true, "cvv": true, "ssn": true,
+}
+
+func isSecretField(k string) bool {
+	return secretFields[strings.NewReplacer("_", "", "-", "").Replace(strings.ToLower(k))]
+}
+
+// redactBody blanks secret fields in JSON and urlencoded form bodies. Other bodies,
+// and bodies with nothing to redact, are returned unchanged byte for byte.
+func redactBody(b []byte, contentType string) []byte {
+	mt, _, _ := mime.ParseMediaType(contentType)
+	switch {
+	case mt == "application/x-www-form-urlencoded":
+		q, err := url.ParseQuery(string(b))
+		changed := false
+		for k := range q {
+			if isSecretField(k) {
+				q[k] = []string{redacted}
+				changed = true
+			}
+		}
+		if err == nil && changed {
+			return []byte(q.Encode())
+		}
+	case mt == "application/json" || strings.HasSuffix(mt, "+json"):
+		v, err := decodeJSON(b)
+		if err == nil && redactJSON(v) {
+			if out, err := json.Marshal(v); err == nil {
+				return out
+			}
+		}
+	}
+	return b
+}
+
+func redactJSON(v any) (changed bool) {
+	switch t := v.(type) {
+	case map[string]any:
+		for k, x := range t {
+			if isSecretField(k) {
+				t[k] = redacted
+				changed = true
+			} else if redactJSON(x) {
+				changed = true
+			}
+		}
+	case []any:
+		for _, x := range t {
+			if redactJSON(x) {
+				changed = true
+			}
+		}
+	}
+	return changed
+}
+
+// decodeJSON keeps numbers as json.Number so big integers survive exactly.
+func decodeJSON(b []byte) (any, error) {
+	d := json.NewDecoder(bytes.NewReader(b))
+	d.UseNumber()
+	var v any
+	if err := d.Decode(&v); err != nil {
+		return nil, err
+	}
+	if _, err := d.Token(); err != io.EOF {
+		return nil, fmt.Errorf("trailing data after JSON value")
+	}
+	return v, nil
+}
+
+// relLocation turns an absolute Location pointing at one of hosts into a relative
+// one, so legacy's http://localhost:8000/x and the Go app's /x compare equal.
+func relLocation(loc string, hosts ...string) string {
+	u, err := url.Parse(loc)
+	if err != nil || !u.IsAbs() {
+		return loc
+	}
+	for _, h := range hosts {
+		if strings.EqualFold(u.Host, h) {
+			u.Scheme, u.Host, u.User = "", "", nil
+			return u.String()
+		}
+	}
+	return loc
 }
 
 // Fixture is one recorded request and the legacy app's response to it.

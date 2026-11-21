@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"os"
 	"reflect"
@@ -148,6 +149,9 @@ func replay(c *http.Client, target string, f Fixture, extra http.Header) (Respon
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
+	if loc := resp.Header.Get("Location"); loc != "" {
+		resp.Header.Set("Location", relLocation(loc, req.URL.Host))
+	}
 	return Response{Status: resp.StatusCode, Headers: resp.Header, Body: body}, err
 }
 
@@ -188,13 +192,13 @@ func compareBodies(want, got []byte, ignore []string, masks []*regexp.Regexp) st
 		want = re.ReplaceAll(want, []byte("<masked>"))
 		got = re.ReplaceAll(got, []byte("<masked>"))
 	}
-	var wj, gj any
-	if json.Unmarshal(want, &wj) == nil && json.Unmarshal(got, &gj) == nil {
+	wj, werr := decodeJSON(want)
+	gj, gerr := decodeJSON(got)
+	if werr == nil && gerr == nil {
 		drop := map[string]bool{}
 		for _, k := range ignore {
 			drop[k] = true
 		}
-		// shortcut: numbers decode to float64, so 1 == 1.0 and ints above 2^53 lose precision; use json.Number if that bites.
 		return jsonDiff("body", strip(wj, drop), strip(gj, drop))
 	}
 	if bytes.Equal(want, got) {
@@ -236,6 +240,19 @@ func strip(v any, drop map[string]bool) any {
 // jsonDiff returns the first difference as "path: expected X, got Y", or "".
 func jsonDiff(path string, want, got any) string {
 	switch w := want.(type) {
+	case string:
+		if w == redacted {
+			return "" // record blanked this secret; any value matches
+		}
+	case json.Number:
+		// Exact rational compare: 1 == 1.0, and 9007199254740993 != 9007199254740992.
+		if g, ok := got.(json.Number); ok {
+			wr, ok1 := new(big.Rat).SetString(w.String())
+			gr, ok2 := new(big.Rat).SetString(g.String())
+			if ok1 && ok2 && wr.Cmp(gr) == 0 {
+				return ""
+			}
+		}
 	case map[string]any:
 		g, ok := got.(map[string]any)
 		if !ok {

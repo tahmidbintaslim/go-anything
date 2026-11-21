@@ -26,6 +26,8 @@ the exact response the legacy app gave.
   (`--target {{LEGACY_URL}}`) shows the same mismatch.
 - Routes that write (POST/PUT/DELETE) replay in recorded order: reset the legacy
   database to its state at record time before each verify run.
-- Auth headers in fixtures read `REDACTED`. If a route needs auth, verify with test
+- Secrets in fixtures (auth headers, `password`/`token` fields) read `REDACTED`. A
+  `REDACTED` response field matches any value. If a route needs auth, verify with test
   credentials: `go-anything verify -H "Authorization: Bearer <test token>"`.
+- JSON numbers compare by exact value: `1` equals `1.0`, but big integers must match exactly.
 - Standard library first. Add a dependency only when it saves real code.

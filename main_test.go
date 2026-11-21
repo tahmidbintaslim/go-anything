@@ -137,3 +137,88 @@ func TestSecretsRedacted(t *testing.T) {
 		t.Fatalf("replay with -H should pass:\n%s", &out)
 	}
 }
+
+func TestBodySecretsRedacted(t *testing.T) {
+	var n atomic.Int64
+	legacy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// A fresh token every call: the REDACTED wildcard must absorb it on replay.
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprintf(w, `{"user":{"id":9007199254740993,"access_token":"tok%d"},"ok":true}`, n.Add(1))
+	}))
+	defer legacy.Close()
+	dir := t.TempDir()
+	u, _ := url.Parse(legacy.URL)
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	defer rec.Close()
+
+	resp, err := http.Post(rec.URL+"/login", "application/x-www-form-urlencoded", strings.NewReader("user=bob&password=hunter2"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+
+	fixtures, _ := loadFixtures(dir)
+	raw, _ := json.Marshal(fixtures)
+	if strings.Contains(string(raw), "hunter2") || strings.Contains(string(raw), "tok1") {
+		t.Fatalf("secret reached the fixture: %s", raw)
+	}
+	if !strings.Contains(string(fixtures[0].Body), "user=bob") {
+		t.Fatalf("non-secret form field lost: %s", fixtures[0].Body)
+	}
+	if !strings.Contains(string(fixtures[0].Expected.Body), "9007199254740993") {
+		t.Fatalf("big integer not kept exactly: %s", fixtures[0].Expected.Body)
+	}
+	if n, _ := runVerify(legacy.URL, fixtures, defaultConfig, nil, io.Discard); n != 0 {
+		t.Fatalf("redacted token should match any value")
+	}
+}
+
+func TestExactNumbers(t *testing.T) {
+	for _, c := range []struct {
+		want, got string
+		same      bool
+	}{
+		{`{"n":1}`, `{"n":1.0}`, true},
+		{`{"n":9007199254740993}`, `{"n":9007199254740992}`, false}, // equal as float64
+		{`{"n":0.1}`, `{"n":1e-1}`, true},
+	} {
+		if d := compareBodies([]byte(c.want), []byte(c.got), nil, nil); (d == "") != c.same {
+			t.Errorf("%s vs %s: diff %q", c.want, c.got, d)
+		}
+	}
+}
+
+func TestLocationNormalized(t *testing.T) {
+	// Legacy redirects with an absolute URL to itself; the port uses a relative one.
+	legacy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", "http://"+r.Host+"/home")
+		w.WriteHeader(http.StatusFound)
+	}))
+	defer legacy.Close()
+	port := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", "/home")
+		w.WriteHeader(http.StatusFound)
+	}))
+	defer port.Close()
+	dir := t.TempDir()
+	u, _ := url.Parse(legacy.URL)
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	defer rec.Close()
+
+	c := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+	resp, err := c.Get(rec.URL + "/old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	fixtures, _ := loadFixtures(dir)
+	if got := fixtures[0].Expected.Headers.Get("Location"); got != "/home" {
+		t.Fatalf("recorded Location %q, want /home", got)
+	}
+	var out bytes.Buffer
+	for _, target := range []string{legacy.URL, port.URL} {
+		if n, _ := runVerify(target, fixtures, defaultConfig, nil, &out); n != 0 {
+			t.Fatalf("%s should match:\n%s", target, &out)
+		}
+	}
+}
