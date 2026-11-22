@@ -4,7 +4,7 @@ Move a legacy HTTP app (PHP, Node, Python, Ruby, anything) to Go one route at a 
 and prove each ported route answers exactly like the original.
 
 ```sh
-go install go-anything@latest   # replace with your module path once published
+go install github.com/tahmidbintaslim/go-anything@latest
 ```
 
 ```sh
