@@ -4,5 +4,5 @@
   "description": "Legacy Express app used as the go-anything example and benchmark baseline",
   "main": "app.js",
   "scripts": { "start": "node app.js" },
-  "dependencies": { "compression": "1.7.5", "express": "4.21.2" }
+  "dependencies": { "compression": "1.8.2", "express": "4.21.2" }
 }
