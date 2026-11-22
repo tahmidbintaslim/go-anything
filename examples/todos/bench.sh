@@ -13,7 +13,9 @@ rss_mb() { # resident memory of a process and its children, in MB
   local pids; pids=$(pgrep -P "$1" | tr '\n' ' ')
   ps -o rss= -p "$1" $pids | awk '{s+=$1} END {printf "%.0f", s/1024}'
 }
-wait_up() { local t0; t0=$(date +%s%N); until curl -fs "$URL/api/todos/1" >/dev/null; do sleep 0.01; done; echo $(( ($(date +%s%N) - t0) / 1000000 )); }
+now_ms() { perl -MTime::HiRes=time -e 'printf "%d", time*1000'; } # date +%N is GNU-only
+wait_up() { local t0; t0=$(now_ms); until curl -fs "$URL/api/todos/1" >/dev/null; do sleep 0.01; done; echo $(( $(now_ms) - t0 )); }
+CPUS=$(getconf _NPROCESSORS_ONLN)
 run() { # name, endpoint label, hey args...
   local out; out=$(hey -z "$DUR" -c "$C" -disable-compression "${@:3}")
   printf "| %s | %s | %s | %s | %s |\n" "$1" "$2" \
@@ -34,10 +36,10 @@ bench() { # name, start command
   pkill -P $pid 2>/dev/null || true; kill $pid; wait $pid 2>/dev/null || true; sleep 0.5
 }
 
-echo "$(nproc) CPUs, $(node -v), $(go version | awk '{print $3}'), ${DUR} per run, ${C} connections"
+echo "$(uname -sm), ${CPUS} CPUs, node $(node -v), $(go version | awk '{print $3}'), ${DUR} per run, ${C} connections"
 echo
 echo "| Server | Endpoint | req/s | p50 ms | p99 ms |"
 echo "|---|---|---|---|---|"
 bench "Express (1 process)" env PORT=$PORT node legacy/app.js
-bench "Express (cluster, $(nproc) workers)" env PORT=$PORT node legacy/cluster.js
+bench "Express (cluster, ${CPUS} workers)" env PORT=$PORT node legacy/cluster.js
 bench "Go port" env ADDR=127.0.0.1:$PORT /tmp/todos-go
