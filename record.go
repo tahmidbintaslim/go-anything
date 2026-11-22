@@ -74,7 +74,7 @@ func newRecorder(target *url.URL, dir string, start int64, keepSecrets bool) htt
 		began := time.Now()
 		proxy.ServeHTTP(c, r)
 		if c.proxyErr != nil {
-			log.Printf("not recorded: %s %q: %v", r.Method, r.URL.String(), c.proxyErr)
+			log.Printf("not recorded: %q %q: %v", r.Method, r.URL.String(), c.proxyErr) // #nosec G706 -- request values are %q-escaped
 			return
 		}
 		reqHeaders, respHeaders := r.Header.Clone(), w.Header().Clone()
