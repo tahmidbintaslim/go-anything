@@ -2,6 +2,11 @@ name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch: # Actions tab > release > Run workflow: creates the tag and release
+    inputs:
+      version:
+        description: "Version tag to publish, e.g. v0.1.0"
+        required: true
 permissions:
   contents: write
 jobs:
@@ -11,11 +16,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with: { go-version-file: go.mod }
+      - name: Resolve version
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "bad version: $VERSION"; exit 1; }
+          echo "TAG=$VERSION" >> "$GITHUB_ENV"
       - run: go test -race ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
       - name: Build archives
         run: |
-          v=${GITHUB_REF_NAME#v}
+          v=${TAG#v}
           mkdir dist
           for t in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
             os=${t%/*}; arch=${t#*/}; ext=; [ "$os" = windows ] && ext=.exe
@@ -30,6 +41,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
-            --notes-file .github/release-notes/$GITHUB_REF_NAME.md \
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" \
+            --notes-file ".github/release-notes/$TAG.md" \
             dist/*.tar.gz dist/*.zip dist/checksums.txt
