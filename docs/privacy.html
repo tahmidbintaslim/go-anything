@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>go-anything privacy</title>
+<meta name="description" content="go-anything collects no data. Recordings stay on your machine.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #EEF2F5; --ink: #13212B; --soft: #4A5B67; --go: #00799E; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #101B23; --ink: #E4ECF1; --soft: #9DB0BC; --go: #3CC3E8; } }
+  :root[data-theme="dark"] { --paper: #101B23; --ink: #E4ECF1; --soft: #9DB0BC; --go: #3CC3E8; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 "Familjen Grotesk", system-ui, sans-serif; }
+  main { max-width: 40rem; margin: 0 auto; padding: 3rem 1rem 4rem; }
+  h1 { font-size: 2.25rem; letter-spacing: -0.02em; line-height: 1.1; margin: 1.5rem 0 1rem; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
+  p, li { color: var(--soft); }
+  a { color: var(--ink); text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="./">go-anything</a>
+  <h1>Privacy</h1>
+  <p>go-anything, its command-line tool and its agent plugin collect no data about you. There is no
+    telemetry, no account and no server operated by the project.</p>
+  <h2>What stays on your machine</h2>
+  <ul>
+    <li><code>go-anything record</code> runs a proxy on 127.0.0.1:9000 and saves the requests and
+      responses you send through it to <code>.go-anything/fixtures/</code> in your project. Auth
+      headers, cookies and fields such as <code>password</code> and <code>token</code> are replaced
+      with <code>REDACTED</code>. Other personal data in that traffic is saved as is, so record against
+      staging or test data and review fixtures before committing them.</li>
+    <li><code>go-anything verify</code> sends recorded requests only to the address you pass with
+      <code>--target</code>.</li>
+  </ul>
+  <h2>What touches the network</h2>
+  <p>Installing with <code>go install</code> downloads the tool from the Go module proxy, which is
+    run by Google under its own privacy policy. This website is hosted on GitHub Pages, which logs
+    visits under GitHub's privacy statement. Neither sends data to this project.</p>
+  <h2>Contact</h2>
+  <p>Questions or concerns: open an issue at
+    <a href="https://github.com/tahmidbintaslim/go-anything/issues">github.com/tahmidbintaslim/go-anything/issues</a>.</p>
+  <p>Last updated 22 November 2026.</p>
+</main>
+</body>
+</html>
