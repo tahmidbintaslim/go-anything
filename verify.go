@@ -55,9 +55,11 @@ func verify(args []string, out io.Writer) error {
 	target := fs.String("target", "http://localhost:8080", "server to check against the fixtures")
 	dir := fs.String("dir", defaultDir, "fixture directory")
 	cfgPath := fs.String("config", ".go-anything/config.json", "comparison rules")
-	only := fs.String("only", "", "replay only fixtures whose path starts with this prefix")
+	only := fs.String("only", "", "replay only this route: /api/todos matches /api/todos and /api/todos/1, / matches only the root")
 	extra := http.Header{}
 	fs.Var(headerFlag(extra), "H", `request header added to every replay, e.g. -H "Authorization: Bearer test" (repeatable)`)
+	secrets := secretFlag{}
+	fs.Var(secrets, "secret", `value for a REDACTED request body field, e.g. --secret password=test-pass (repeatable)`)
 	fs.Parse(args)
 
 	if _, err := parseTarget(*target); err != nil {
@@ -74,7 +76,7 @@ func verify(args []string, out io.Writer) error {
 	if *only != "" {
 		kept := fixtures[:0]
 		for _, f := range fixtures {
-			if strings.HasPrefix(f.Path, *only) {
+			if matchRoute(f.Path, *only) {
 				kept = append(kept, f)
 			}
 		}
@@ -82,6 +84,9 @@ func verify(args []string, out io.Writer) error {
 	}
 	if len(fixtures) == 0 {
 		return fmt.Errorf("no fixtures in %s matching %q (run go-anything record first)", *dir, *only)
+	}
+	for i, f := range fixtures {
+		fixtures[i].Body = fillSecrets(f.Body, f.Headers.Get("Content-Type"), secrets)
 	}
 	failed, err := runVerify(strings.TrimRight(*target, "/"), fixtures, cfg, extra, out)
 	if err != nil {
@@ -167,6 +172,39 @@ func (h headerFlag) Set(s string) error {
 	}
 	http.Header(h).Add(strings.TrimSpace(k), strings.TrimSpace(v))
 	return nil
+}
+
+// matchRoute matches whole path segments, so /api/todo does not match /api/todos and
+// / matches only the root, not every path.
+func matchRoute(requestURI, route string) bool {
+	path, _, _ := strings.Cut(requestURI, "?")
+	route = strings.TrimSuffix(route, "/")
+	return path == route || path == route+"/" || (route != "" && strings.HasPrefix(path, route+"/"))
+}
+
+// secretFlag collects repeated --secret name=value flags.
+type secretFlag map[string]string
+
+func (s secretFlag) String() string { return "" }
+
+func (s secretFlag) Set(v string) error {
+	k, val, ok := strings.Cut(v, "=")
+	if !ok || k == "" {
+		return fmt.Errorf("want name=value, got %q", v)
+	}
+	s[k] = val
+	return nil
+}
+
+// fillSecrets puts test values back into fields record blanked, so login routes replay.
+func fillSecrets(body []byte, contentType string, secrets secretFlag) []byte {
+	if len(secrets) == 0 || !bytes.Contains(body, []byte(redacted)) {
+		return body
+	}
+	return rewriteFields(body, contentType, func(k string, v any) (any, bool) {
+		val, ok := secrets[k]
+		return val, ok && v == redacted
+	})
 }
 
 func compare(want, got Response, cfg Config, masks []*regexp.Regexp) string {
@@ -304,7 +342,11 @@ func jsonDiff(path string, want, got any) string {
 }
 
 func jsonText(v any) string {
-	b, _ := json.Marshal(v)
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false) // show <masked>, not \u003cmasked\u003e
+	enc.Encode(v)
+	b := bytes.TrimSuffix(buf.Bytes(), []byte("\n"))
 	if len(b) > 200 {
 		return string(b[:200]) + "…"
 	}

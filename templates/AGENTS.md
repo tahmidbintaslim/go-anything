@@ -14,6 +14,7 @@ the exact response the legacy app gave.
 3. Build and start the front door (the legacy app must be running too):
    `go build -o app . && ./app &`
 4. `go-anything verify --target http://localhost:8080 --only /that/route`
+   (`--only` matches whole path segments: `/api/todos` covers `/api/todos/1`, `/` is only the root)
 5. Do not start another route until verify exits 0. Then run `go-anything verify`
    with no `--only` to catch regressions in the routes already ported.
 
@@ -28,6 +29,7 @@ the exact response the legacy app gave.
   database to its state at record time before each verify run.
 - Secrets in fixtures (auth headers, `password`/`token` fields) read `REDACTED`. A
   `REDACTED` response field matches any value. If a route needs auth, verify with test
-  credentials: `go-anything verify -H "Authorization: Bearer <test token>"`.
+  credentials: `go-anything verify -H "Authorization: Bearer <test token>"`, and give
+  redacted request fields (login passwords) test values with `--secret password=<test password>`.
 - JSON numbers compare by exact value: `1` equals `1.0`, but big integers must match exactly.
 - Standard library first. Add a dependency only when it saves real code.

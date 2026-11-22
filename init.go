@@ -44,7 +44,7 @@ func initCmd(args []string) error {
 
 	// Check everything first so a refusal leaves no half-written project.
 	for name := range files {
-		if _, err := os.Stat(filepath.Join(*out, name)); err == nil {
+		if exists(filepath.Join(*out, name)) {
 			return fmt.Errorf("%s already exists; init never overwrites files", filepath.Join(*out, name))
 		}
 	}
@@ -57,10 +57,22 @@ func initCmd(args []string) error {
 			return err
 		}
 	}
-	fmt.Printf(`Created a Go front door in %s. Next:
+	// Optional: an existing .gitignore is left alone rather than blocking init.
+	if gi := filepath.Join(*out, ".gitignore"); !exists(gi) {
+		if err := os.WriteFile(gi, []byte("/app\n*.log\n"), 0o644); err != nil {
+			return err
+		}
+	}
+	fmt.Printf(`Created a Go front door in %s
+Next:
   1. go-anything record --target %s     then send real traffic to :9000
   2. go-anything verify --target %s     the recording must pass against the legacy app itself
   3. ask your agent to port one route; CLAUDE.md / AGENTS.md hold the loop
 `, *out, *legacy, *legacy)
 	return nil
+}
+
+func exists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
 }

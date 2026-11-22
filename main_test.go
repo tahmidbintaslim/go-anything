@@ -222,3 +222,33 @@ func TestLocationNormalized(t *testing.T) {
 		}
 	}
 }
+
+func TestFillSecrets(t *testing.T) {
+	s := secretFlag{}
+	s.Set("password=test-pass")
+	form := fillSecrets([]byte("password=REDACTED&user=bob"), "application/x-www-form-urlencoded", s)
+	js := fillSecrets([]byte(`{"login":{"password":"REDACTED"},"password2":"x"}`), "application/json", s)
+	if string(form) != "password=test-pass&user=bob" || !strings.Contains(string(js), `"password":"test-pass"`) {
+		t.Fatalf("form %s, json %s", form, js)
+	}
+	// A field that was not redacted keeps its recorded value.
+	if got := fillSecrets([]byte(`{"password":"REDACTED","token":"keep"}`), "application/json", secretFlag{"token": "x"}); !strings.Contains(string(got), `"keep"`) {
+		t.Fatalf("overwrote a non-redacted field: %s", got)
+	}
+}
+
+func TestMatchRoute(t *testing.T) {
+	for _, c := range []struct {
+		uri, route string
+		want       bool
+	}{
+		{"/", "/", true}, {"/?x=1", "/", true}, {"/api/todos", "/", false},
+		{"/api/todos", "/api/todos", true}, {"/api/todos/1", "/api/todos", true},
+		{"/api/todos?done=true", "/api/todos", true}, {"/api/todos", "/api/todo", false},
+		{"/api/todos/1", "/api/todos/", true}, {"/api", "/api/todos", false},
+	} {
+		if got := matchRoute(c.uri, c.route); got != c.want {
+			t.Errorf("matchRoute(%q, %q) = %v", c.uri, c.route, got)
+		}
+	}
+}

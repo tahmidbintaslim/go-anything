@@ -49,14 +49,20 @@ func isSecretField(k string) bool {
 // redactBody blanks secret fields in JSON and urlencoded form bodies. Other bodies,
 // and bodies with nothing to redact, are returned unchanged byte for byte.
 func redactBody(b []byte, contentType string) []byte {
+	return rewriteFields(b, contentType, func(k string, _ any) (any, bool) { return redacted, isSecretField(k) })
+}
+
+// rewriteFields replaces the value of every field (JSON keys at any depth, or form
+// fields) for which repl returns true. Unchanged bodies come back byte for byte.
+func rewriteFields(b []byte, contentType string, repl func(key string, val any) (any, bool)) []byte {
 	mt, _, _ := mime.ParseMediaType(contentType)
 	switch {
 	case mt == "application/x-www-form-urlencoded":
 		q, err := url.ParseQuery(string(b))
 		changed := false
-		for k := range q {
-			if isSecretField(k) {
-				q[k] = []string{redacted}
+		for k, vs := range q {
+			if v, ok := repl(k, vs[0]); ok {
+				q[k] = []string{fmt.Sprint(v)}
 				changed = true
 			}
 		}
@@ -65,7 +71,7 @@ func redactBody(b []byte, contentType string) []byte {
 		}
 	case mt == "application/json" || strings.HasSuffix(mt, "+json"):
 		v, err := decodeJSON(b)
-		if err == nil && redactJSON(v) {
+		if err == nil && rewriteJSON(v, repl) {
 			if out, err := json.Marshal(v); err == nil {
 				return out
 			}
@@ -74,20 +80,20 @@ func redactBody(b []byte, contentType string) []byte {
 	return b
 }
 
-func redactJSON(v any) (changed bool) {
+func rewriteJSON(v any, repl func(string, any) (any, bool)) (changed bool) {
 	switch t := v.(type) {
 	case map[string]any:
 		for k, x := range t {
-			if isSecretField(k) {
-				t[k] = redacted
+			if nv, ok := repl(k, x); ok {
+				t[k] = nv
 				changed = true
-			} else if redactJSON(x) {
+			} else if rewriteJSON(x, repl) {
 				changed = true
 			}
 		}
 	case []any:
 		for _, x := range t {
-			if redactJSON(x) {
+			if rewriteJSON(x, repl) {
 				changed = true
 			}
 		}

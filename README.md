@@ -36,10 +36,9 @@ go-anything verify --target http://localhost:8080 --only /api/search
 - `record` replaces secrets with `REDACTED`: `Authorization`, `Cookie`, `Set-Cookie`,
   `X-Api-Key` and similar headers, plus `password`, `token`, `access_token`, `api_key`,
   `secret` and similar fields in JSON and form bodies (`--keep-secrets` turns this off).
-  On replay a `REDACTED` response field matches any value. A redacted request field is
-  sent as the literal `REDACTED`, so a login route fails its replay. Give `verify` test
-  credentials with `-H "Authorization: Bearer test"`, or record login flows with
-  `--keep-secrets` against staging. Secrets in other places (URLs, HTML, custom field
+  On replay a `REDACTED` response field matches any value. Give `verify` test values
+  for redacted request fields with `--secret password=test-pass` and test credentials
+  with `-H "Authorization: Bearer test"` (both repeatable). Secrets in other places (URLs, HTML, custom field
   names) are not caught, so record against staging.
 - An absolute `Location` pointing at the app itself is compared as a relative path.
   Hosts inside bodies are compared as-is.

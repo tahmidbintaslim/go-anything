@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
@@ -33,8 +34,12 @@ func record(args []string) error {
 	if err != nil {
 		return err
 	}
+	ln, err := net.Listen("tcp", *listen)
+	if err != nil {
+		return err
+	}
 	log.Printf("recording: send traffic to %s, it is proxied to %s and saved in %s", *listen, u, *dir)
-	return http.ListenAndServe(*listen, newRecorder(u, *dir, start, *keepSecrets))
+	return http.Serve(ln, newRecorder(u, *dir, start, *keepSecrets))
 }
 
 func parseTarget(s string) (*url.URL, error) {
