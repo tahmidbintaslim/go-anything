@@ -1,0 +1,42 @@
+{
+  "id": "000007-POST-api-todos",
+  "method": "POST",
+  "path": "/api/todos",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "Content-Length": [
+      "2"
+    ],
+    "Content-Type": [
+      "application/json"
+    ],
+    "User-Agent": [
+      "curl/8.5.0"
+    ]
+  },
+  "body": "{}",
+  "expected": {
+    "status": 422,
+    "headers": {
+      "Content-Type": [
+        "application/json; charset=utf-8"
+      ],
+      "Date": [
+        "Sun, 22 Nov 2026 04:28:12 GMT"
+      ],
+      "Etag": [
+        "W/\"1a-PqzztYXa1NLM1Rlw/XI8a245vAE\""
+      ],
+      "Vary": [
+        "Accept-Encoding"
+      ],
+      "X-Powered-By": [
+        "Express"
+      ]
+    },
+    "body": "{\"error\":\"title required\"}"
+  },
+  "latency_ms": 1
+}

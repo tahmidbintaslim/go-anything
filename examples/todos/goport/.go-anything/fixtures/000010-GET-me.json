@@ -1,0 +1,39 @@
+{
+  "id": "000010-GET-me",
+  "method": "GET",
+  "path": "/me",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "Authorization": [
+      "REDACTED"
+    ],
+    "User-Agent": [
+      "curl/8.5.0"
+    ]
+  },
+  "body": "",
+  "expected": {
+    "status": 200,
+    "headers": {
+      "Content-Type": [
+        "application/json; charset=utf-8"
+      ],
+      "Date": [
+        "Sun, 22 Nov 2026 04:28:13 GMT"
+      ],
+      "Etag": [
+        "W/\"e-lOTaIdPYHCF7seB4eMtouYoGIEY\""
+      ],
+      "Vary": [
+        "Accept-Encoding"
+      ],
+      "X-Powered-By": [
+        "Express"
+      ]
+    },
+    "body": "{\"user\":\"bob\"}"
+  },
+  "latency_ms": 0
+}

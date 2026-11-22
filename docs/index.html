@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>go-anything: move your app to Go, one route at a time</title>
+<meta name="description" content="Record your legacy app's real traffic, put a Go front door in front of it, and port routes one by one. Each ported route is replayed against the recording until it answers exactly like the original.">
+<meta property="og:title" content="go-anything: move your app to Go, one route at a time">
+<meta property="og:description" content="Record real traffic, port one route, verify it answers exactly like the original. Works with Express, PHP, Python, Ruby and anything else that speaks HTTP.">
+<meta property="og:image" content="https://tahmidbintaslim.github.io/go-anything/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF2F5;
+    --panel: #E2E9EE;
+    --ink: #13212B;
+    --ink-soft: #4A5B67;
+    --rule: #C3CFD8;
+    --go: #00799E;
+    --legacy: #A86A12;
+    --fail: #B83A26;
+    --term: #13212B;
+    --term-ink: #DCE6EC;
+    --sans: "Familjen Grotesk", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #101B23; --panel: #172631; --ink: #E4ECF1; --ink-soft: #9DB0BC;
+      --rule: #2A3D4A; --go: #3CC3E8; --legacy: #D9A048; --fail: #EE7A63;
+      --term: #0B141A; --term-ink: #DCE6EC;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #101B23; --panel: #172631; --ink: #E4ECF1; --ink-soft: #9DB0BC;
+    --rule: #2A3D4A; --go: #3CC3E8; --legacy: #D9A048; --fail: #EE7A63;
+    --term: #0B141A; --term-ink: #DCE6EC;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 1.0625rem/1.55 var(--sans);
+  }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 4px; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
+  @media (min-width: 40rem) { .wrap { padding: 0 2rem; } }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.125rem; text-decoration: none; }
+  .brand img { width: 28px; height: 28px; }
+  nav.top a { margin-left: 1.25rem; color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+  nav.top a:hover { color: var(--ink); }
+  @media (max-width: 34rem) { nav.top a:not(:last-child) { display: none; } }
+
+  /* Hero: copy left, the route board right */
+  .hero { display: grid; gap: 2.5rem; padding: 3rem 0 4rem; align-items: start; }
+  @media (min-width: 60rem) { .hero { grid-template-columns: 1fr 1.05fr; padding: 4.5rem 0 5.5rem; } }
+  h1 {
+    font-size: clamp(2.4rem, 5.2vw, 4rem); line-height: 1.02; letter-spacing: -0.03em;
+    font-weight: 700; margin: 0 0 1.25rem; max-width: 18ch; text-wrap: balance;
+  }
+  .lede { font-size: 1.25rem; line-height: 1.45; color: var(--ink-soft); max-width: 34rem; margin: 0 0 2rem; }
+  .install {
+    display: flex; align-items: stretch; max-width: 34rem; border: 1.5px solid var(--ink);
+    border-radius: 10px; overflow: hidden; background: var(--paper);
+  }
+  .install code { flex: 1; min-width: 0; padding: 0.85rem 1rem; font: 500 0.8125rem/1.5 var(--mono); overflow-wrap: anywhere; }
+  .install button {
+    border: 0; border-left: 1.5px solid var(--ink); background: var(--ink); color: var(--paper);
+    font: 600 0.9375rem var(--sans); padding: 0 1.1rem; cursor: pointer;
+  }
+  .install button:hover { background: var(--go); }
+  .hero-links { margin-top: 1.25rem; display: flex; gap: 1.5rem; flex-wrap: wrap; font-weight: 500; }
+
+  /* Route board */
+  .board { border: 1.5px solid var(--ink); border-radius: 14px; background: var(--paper); overflow: hidden; }
+  .board-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+    padding: 0.9rem 1.1rem; border-bottom: 1.5px solid var(--ink);
+  }
+  .board-head strong { font-size: 1rem; }
+  .board-head span { color: var(--ink-soft); font-size: 0.875rem; }
+  .board ol { list-style: none; margin: 0; padding: 0; }
+  .board li {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.75rem;
+    padding: 0.55rem 1.1rem; border-bottom: 1px solid var(--rule);
+    font: 400 0.875rem/1.3 var(--mono);
+  }
+  .board li .m { display: inline-block; width: 3.4em; color: var(--ink-soft); }
+  .side {
+    font: 600 0.8125rem/1 var(--sans); padding: 0.35rem 0.6rem; border-radius: 999px;
+    border: 1.5px solid var(--legacy); color: var(--legacy); min-width: 5.6rem; text-align: center;
+    transition: color .25s, border-color .25s, background-color .25s;
+  }
+  .side.go { border-color: var(--go); background: var(--go); color: var(--paper); }
+  .board-foot {
+    background: var(--term); color: var(--term-ink); padding: 0.9rem 1.1rem;
+    font: 400 0.8125rem/1.6 var(--mono); min-height: 4.6rem;
+  }
+  .board-foot .ok { color: #6FD6A0; }
+  .board-foot .dim { color: #8CA0AD; }
+  .meter { height: 4px; background: var(--rule); }
+  .meter i { display: block; height: 100%; width: 0; background: var(--go); transition: width .3s; }
+
+  section { padding: 4.5rem 0; border-top: 1.5px solid var(--ink); }
+  h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 1rem; max-width: 22ch; }
+  .intro { color: var(--ink-soft); font-size: 1.125rem; max-width: 40rem; margin: 0 0 2.5rem; }
+
+  /* The loop: a real sequence, so it is numbered */
+  .steps { display: grid; gap: 2rem; counter-reset: step; }
+  @media (min-width: 52rem) { .steps { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; } }
+  .steps > *, .agents > *, .two > *, .hero > * { min-width: 0; }
+  .step h3 { font-size: 1.25rem; margin: 0 0 0.5rem; display: flex; gap: 0.6rem; align-items: baseline; }
+  .step h3::before {
+    counter-increment: step; content: counter(step);
+    font: 700 1rem/1 var(--sans); color: var(--go); border: 1.5px solid var(--go);
+    border-radius: 50%; width: 1.9rem; height: 1.9rem; display: inline-grid; place-items: center; flex: none;
+  }
+  .step p { margin: 0 0 1rem; color: var(--ink-soft); }
+  pre {
+    margin: 0; background: var(--term); color: var(--term-ink); border-radius: 10px;
+    padding: 1rem 1.1rem; font: 400 0.8125rem/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  pre .c { color: #8CA0AD; }
+  pre .ok { color: #6FD6A0; }
+  pre .bad { color: #F29A86; }
+
+  /* Benchmarks */
+  .bench { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  .bench th, .bench td { text-align: left; padding: 0.7rem 0.75rem 0.7rem 0; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .bench th { font-weight: 600; color: var(--ink-soft); font-size: 0.9375rem; }
+  .bench td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bench .bar { height: 10px; border-radius: 5px; background: var(--legacy); min-width: 2px; }
+  .bench tr.go .bar { background: var(--go); }
+  .bench tr.go td:first-child { font-weight: 700; }
+  .bench td.barcell { width: 40%; }
+  @media (max-width: 40rem) { .bench td.barcell, .bench th.barcell { display: none; } }
+  .facts { display: grid; gap: 1.5rem; margin-top: 2.5rem; }
+  @media (min-width: 46rem) { .facts { grid-template-columns: repeat(3, 1fr); } }
+  .fact { border-top: 1.5px solid var(--ink); padding-top: 0.9rem; }
+  .fact b { display: block; font-size: 1.75rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .fact span { color: var(--ink-soft); }
+  .note { color: var(--ink-soft); font-size: 0.9375rem; max-width: 46rem; margin-top: 2rem; }
+
+  .two { display: grid; gap: 2.5rem; }
+  @media (min-width: 52rem) { .two { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+  ul.plain { margin: 0; padding-left: 1.1rem; }
+  ul.plain li { margin-bottom: 0.7rem; }
+  ul.plain li::marker { color: var(--go); }
+  ul.limits li::marker { color: var(--legacy); }
+  h3.sub { font-size: 1.25rem; margin: 0 0 1rem; }
+
+  .agents { display: grid; gap: 1.25rem; }
+  @media (min-width: 52rem) { .agents { grid-template-columns: repeat(3, 1fr); } }
+  .agent h3 { font-size: 1.125rem; margin: 0 0 0.4rem; }
+  .agent p { margin: 0 0 0.8rem; color: var(--ink-soft); }
+
+  footer { border-top: 1.5px solid var(--ink); padding: 2rem 0 3rem; color: var(--ink-soft); display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: reduce) { .side, .meter i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="icon.svg" alt="">go-anything</a>
+    <nav class="top" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#numbers">Numbers</a>
+      <a href="https://github.com/tahmidbintaslim/go-anything">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+  <div class="hero">
+    <div>
+      <h1>Move your app to Go one route at a time.</h1>
+      <p class="lede">go-anything records your Node, PHP, Python or Ruby app's real traffic,
+        puts a Go front door in front of it, and replays every request against each route you
+        port. You never take the old app down: each route moves only once it answers exactly
+        like the original.</p>
+      <div class="install">
+        <code id="cmd">go install github.com/tahmidbintaslim/go-anything@latest</code>
+        <button type="button" id="copy">Copy</button>
+      </div>
+      <p class="sr" aria-live="polite" id="copied"></p>
+      <div class="hero-links">
+        <a href="https://github.com/tahmidbintaslim/go-anything">Read the source</a>
+        <a href="https://github.com/tahmidbintaslim/go-anything/tree/main/examples/todos">See a full port</a>
+      </div>
+    </div>
+
+    <figure class="board" aria-label="Routes of an Express app moving to Go one at a time">
+      <div class="board-head"><strong>todos-api</strong><span id="count">0 of 9 routes in Go</span></div>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <ol id="routes">
+        <li><span><span class="m">GET</span>/stats</span><span class="side">Express</span></li>
+        <li><span><span class="m">GET</span>/logo.png</span><span class="side">Express</span></li>
+        <li><span><span class="m">GET</span>/</span><span class="side">Express</span></li>
+        <li><span><span class="m">GET</span>/old-todos</span><span class="side">Express</span></li>
+        <li><span><span class="m">GET</span>/api/todos/{id}</span><span class="side">Express</span></li>
+        <li><span><span class="m">GET</span>/api/todos</span><span class="side">Express</span></li>
+        <li><span><span class="m">POST</span>/api/todos</span><span class="side">Express</span></li>
+        <li><span><span class="m">GET</span>/me</span><span class="side">Express</span></li>
+        <li><span><span class="m">POST</span>/login</span><span class="side">Express</span></li>
+      </ol>
+      <figcaption class="board-foot" id="term"><span class="dim">$ go-anything verify --target http://localhost:8080</span><br><span id="out">waiting for the first route…</span></figcaption>
+    </figure>
+  </div>
+
+  <section id="how">
+    <h2>Three commands, one loop</h2>
+    <p class="intro">No rewrite freeze and no big-bang cutover. The Go app serves what it knows and
+      hands everything else to the legacy app, so you can ship it on day one.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>Record real traffic</h3>
+        <p>A local proxy in front of the legacy app saves every request and the exact response
+          it got. Passwords, tokens and cookies are replaced with <code>REDACTED</code>.</p>
+<pre><span class="c">$ go-anything record --target http://localhost:8000</span>
+recording: send traffic to 127.0.0.1:9000
+<span class="c"># use the app, run its tests</span>
+<span class="c"># .go-anything/fixtures/000001-GET-api-todos.json …</span></pre>
+      </div>
+      <div class="step">
+        <h3>Put Go in front</h3>
+        <p><code>init</code> scaffolds a Go server. Routes you register run in Go; every other
+          request is proxied to the legacy app untouched.</p>
+<pre><span class="c">$ go-anything init --legacy http://localhost:8000</span>
+<span class="c">// routes.go</span>
+mux.HandleFunc("GET /api/todos/{id}", getTodo)
+<span class="c">// everything else → legacy app</span></pre>
+      </div>
+      <div class="step">
+        <h3>Verify before you move on</h3>
+        <p>Replay the recording against the Go app. JSON is compared structurally; ids and
+          timestamps are masked; every mismatch names the exact field.</p>
+<pre><span class="c">$ go-anything verify --only /api/todos</span>
+<span class="bad">FAIL GET /api/todos/1</span>
+  body.done: expected false, got null
+<span class="c"># fix the handler, run again</span>
+<span class="ok">3/3 fixtures matched</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers">
+    <h2>The same API, measured</h2>
+    <p class="intro">An Express 4 app ported in full to Go, proven identical on all 14 recorded
+      requests, then load-tested on the same 4-CPU machine. Requests per second for
+      <code>GET /api/todos/1</code>, 64 connections:</p>
+    <table class="bench">
+      <thead><tr><th scope="col">Server</th><th scope="col" class="barcell"><span class="sr">Relative</span></th><th scope="col">req/s</th><th scope="col">p99</th></tr></thead>
+      <tbody>
+        <tr><td>Express, 1 process</td><td class="barcell"><div class="bar" style="width:12.3%"></div></td><td class="num">7,061</td><td class="num">19.6 ms</td></tr>
+        <tr><td>Express, cluster of 4</td><td class="barcell"><div class="bar" style="width:34.8%"></div></td><td class="num">19,978</td><td class="num">13.9 ms</td></tr>
+        <tr class="go"><td>Go port</td><td class="barcell"><div class="bar" style="width:100%"></div></td><td class="num">57,432</td><td class="num">4.8 ms</td></tr>
+      </tbody>
+    </table>
+    <div class="facts">
+      <div class="fact"><b>7–11x</b><span>the throughput of one Express process, 2.6–4.2x a full cluster</span></div>
+      <div class="fact"><b>8 MB</b><span>idle memory, against 55 MB for one Express process and 257 MB for four</span></div>
+      <div class="fact"><b>11 ms</b><span>from start to first response, against 113–203 ms</span></div>
+    </div>
+    <p class="note">Ranges cover two runs. The load generator shared the machine, and this app
+      keeps data in memory; behind a slow database the gap narrows. Reproduce it with
+      <a href="https://github.com/tahmidbintaslim/go-anything/tree/main/examples/todos">examples/todos/bench.sh</a>,
+      then measure your own app the same way.</p>
+  </section>
+
+  <section>
+    <div class="two">
+      <div>
+        <h3 class="sub">What it checks</h3>
+        <ul class="plain">
+          <li>Status code, <code>Content-Type</code> and redirects (an absolute redirect to the app itself matches a relative one).</li>
+          <li>JSON by structure, not bytes: key order and whitespace don't matter, and numbers compare by exact value.</li>
+          <li>Text and binary bodies byte for byte, with the first difference shown.</li>
+          <li>Writes replay in recorded order, so <code>POST</code> then <code>GET</code> checks real state.</li>
+          <li>Every failure in one run, and a nonzero exit code for CI and agents.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="sub">What it won't do for you</h3>
+        <ul class="plain limits">
+          <li>Prove parity for traffic you never recorded. Record the paths that matter.</li>
+          <li>Reset your database between runs. Writes need the data as it was when you recorded.</li>
+          <li>Check side effects such as emails, queues or calls to other services.</li>
+          <li>Catch secrets in places it doesn't recognise. Record against staging, not production.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents">
+    <h2>Built for coding agents</h2>
+    <p class="intro">A port is many small, checkable steps, which is what agents are good at.
+      <code>init</code> writes the loop into <code>CLAUDE.md</code>, <code>AGENTS.md</code> and
+      <code>.cursorrules</code>; the agent ports a route, runs verify, and moves on only at exit 0.</p>
+    <div class="agents">
+      <div class="agent">
+        <h3>Claude Code</h3>
+        <p>Install the skill from this repo's plugin marketplace.</p>
+<pre>claude plugin marketplace add tahmidbintaslim/go-anything
+claude plugin install go-anything@go-anything</pre>
+      </div>
+      <div class="agent">
+        <h3>Codex</h3>
+        <p>Add the marketplace, or rely on the generated <code>AGENTS.md</code>.</p>
+<pre>codex plugin marketplace add tahmidbintaslim/go-anything</pre>
+      </div>
+      <div class="agent">
+        <h3>Cursor and others</h3>
+        <p>Any agent that reads <code>AGENTS.md</code> or <code>.cursorrules</code> follows the loop as is.</p>
+<pre>go-anything init --legacy http://localhost:8000</pre>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <span>go-anything is MIT licensed. One static binary, standard library only, no telemetry.</span>
+    <a href="https://github.com/tahmidbintaslim/go-anything">github.com/tahmidbintaslim/go-anything</a>
+  </footer>
+</div>
+
+<script>
+  // Copy the install command.
+  const copy = document.getElementById('copy');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('cmd').textContent);
+      copy.textContent = 'Copied';
+      document.getElementById('copied').textContent = 'Install command copied';
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
+    } catch { copy.textContent = 'Select and copy'; }
+  });
+
+  // The one animation: routes move from Express to Go as verify passes.
+  const sides = [...document.querySelectorAll('#routes .side')];
+  const out = document.getElementById('out'), count = document.getElementById('count'), meter = document.getElementById('meter');
+  const fixtures = [1, 1, 1, 1, 3, 2, 2, 1, 1]; // recorded requests per route, 14 in total
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let done = 0, matched = 0;
+  function step() {
+    if (done === sides.length) {
+      out.innerHTML = '<span class="ok">14/14 fixtures matched</span><br><span class="dim">exit 0. Express can be switched off.</span>';
+      return;
+    }
+    sides[done].textContent = 'Go';
+    sides[done].classList.add('go');
+    matched += fixtures[done]; done++;
+    count.textContent = done + ' of ' + sides.length + ' routes in Go';
+    meter.style.width = (done / sides.length * 100) + '%';
+    out.innerHTML = '<span class="ok">' + matched + '/' + matched + ' ported fixtures matched</span><br><span class="dim">' + (14 - matched) + ' still served by Express</span>';
+    if (!reduce) setTimeout(step, done === sides.length ? 900 : 650);
+    else step();
+  }
+  setTimeout(step, reduce ? 0 : 900);
+</script>
+</body>
+</html>

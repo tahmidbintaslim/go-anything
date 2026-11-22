@@ -1,0 +1,36 @@
+{
+  "id": "000013-GET-stats",
+  "method": "GET",
+  "path": "/stats",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "User-Agent": [
+      "curl/8.5.0"
+    ]
+  },
+  "body": "",
+  "expected": {
+    "status": 200,
+    "headers": {
+      "Content-Type": [
+        "application/json; charset=utf-8"
+      ],
+      "Date": [
+        "Sun, 22 Nov 2026 04:28:13 GMT"
+      ],
+      "Etag": [
+        "W/\"24-d5ARsgO7qhTGFEfcSqtQWm+y0rQ\""
+      ],
+      "Vary": [
+        "Accept-Encoding"
+      ],
+      "X-Powered-By": [
+        "Express"
+      ]
+    },
+    "body": "{\"big\":9007199254740992,\"ratio\":0.5}"
+  },
+  "latency_ms": 0
+}

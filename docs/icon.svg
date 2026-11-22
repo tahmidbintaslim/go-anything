@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#13212B"/>
+  <!-- legacy path (ochre) merging into Go path (cyan): the strangler fig -->
+  <path d="M96 176 H232 C288 176 296 256 352 256 H416" fill="none" stroke="#C98A2B" stroke-width="44" stroke-linecap="round"/>
+  <path d="M96 336 H232 C288 336 296 256 352 256 H416" fill="none" stroke="#2BB5DB" stroke-width="44" stroke-linecap="round"/>
+  <circle cx="416" cy="256" r="40" fill="#EEF2F5"/>
+</svg>

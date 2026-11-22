@@ -1,0 +1,10 @@
+{
+  "name": "go-anything",
+  "version": "0.1.0",
+  "description": "Move a legacy HTTP app (Node, PHP, Python, Ruby) to Go one route at a time: record real traffic, scaffold a Go strangler-fig front door, and verify each ported route answers exactly like the original.",
+  "author": { "name": "tahmidbintaslim", "url": "https://github.com/tahmidbintaslim" },
+  "homepage": "https://github.com/tahmidbintaslim/go-anything",
+  "repository": "https://github.com/tahmidbintaslim/go-anything",
+  "license": "MIT",
+  "keywords": ["go", "golang", "migration", "strangler-fig", "http", "parity-testing"]
+}

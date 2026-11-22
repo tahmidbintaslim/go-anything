@@ -1,0 +1,36 @@
+{
+  "id": "000005-GET-api-todos-99",
+  "method": "GET",
+  "path": "/api/todos/99",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "User-Agent": [
+      "curl/8.5.0"
+    ]
+  },
+  "body": "",
+  "expected": {
+    "status": 404,
+    "headers": {
+      "Content-Type": [
+        "application/json; charset=utf-8"
+      ],
+      "Date": [
+        "Sun, 22 Nov 2026 04:28:12 GMT"
+      ],
+      "Etag": [
+        "W/\"15-3jlv4LtvSUoQruAmr3ef7Px06u0\""
+      ],
+      "Vary": [
+        "Accept-Encoding"
+      ],
+      "X-Powered-By": [
+        "Express"
+      ]
+    },
+    "body": "{\"error\":\"not found\"}"
+  },
+  "latency_ms": 1
+}

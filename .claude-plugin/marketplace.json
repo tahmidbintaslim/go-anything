@@ -1,0 +1,13 @@
+{
+  "name": "go-anything",
+  "owner": { "name": "tahmidbintaslim", "url": "https://github.com/tahmidbintaslim" },
+  "description": "Plugins for go-anything: port legacy HTTP apps to Go with recorded parity checks.",
+  "plugins": [
+    {
+      "name": "go-anything",
+      "source": "./plugins/go-anything",
+      "description": "Port a legacy HTTP app to Go one route at a time, verified against recorded traffic.",
+      "version": "0.1.0"
+    }
+  ]
+}
