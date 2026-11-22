@@ -194,7 +194,7 @@ func writeFixture(dir string, f Fixture) error {
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dir, f.ID+".json"), append(data, '\n'), 0o644)
+	return os.WriteFile(filepath.Join(dir, f.ID+".json"), append(data, '\n'), 0o600) // recorded traffic can be sensitive
 }
 
 func loadFixtures(dir string) ([]Fixture, error) {

@@ -18,7 +18,7 @@ import (
 func record(args []string) error {
 	fs := flag.NewFlagSet("record", flag.ExitOnError)
 	target := fs.String("target", "", "legacy app URL, e.g. http://localhost:8000")
-	listen := fs.String("listen", ":9000", "address the recording proxy listens on")
+	listen := fs.String("listen", "127.0.0.1:9000", "address the recording proxy listens on (use :9000 to accept other machines)")
 	dir := fs.String("dir", defaultDir, "where fixtures are written")
 	keepSecrets := fs.Bool("keep-secrets", false, "write Authorization, Cookie and similar headers to fixtures as-is")
 	fs.Parse(args)
@@ -27,7 +27,7 @@ func record(args []string) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(*dir, 0o755); err != nil {
+	if err := os.MkdirAll(*dir, 0o700); err != nil {
 		return err
 	}
 	start, err := lastSeq(*dir)
@@ -39,7 +39,8 @@ func record(args []string) error {
 		return err
 	}
 	log.Printf("recording: send traffic to %s, it is proxied to %s and saved in %s", *listen, u, *dir)
-	return http.Serve(ln, newRecorder(u, *dir, start, *keepSecrets))
+	srv := &http.Server{Handler: newRecorder(u, *dir, start, *keepSecrets), ReadHeaderTimeout: 10 * time.Second}
+	return srv.Serve(ln)
 }
 
 func parseTarget(s string) (*url.URL, error) {
@@ -73,7 +74,7 @@ func newRecorder(target *url.URL, dir string, start int64, keepSecrets bool) htt
 		began := time.Now()
 		proxy.ServeHTTP(c, r)
 		if c.proxyErr != nil {
-			log.Printf("not recorded: %s %s: %v", r.Method, r.URL, c.proxyErr)
+			log.Printf("not recorded: %s %q: %v", r.Method, r.URL.String(), c.proxyErr)
 			return
 		}
 		reqHeaders, respHeaders := r.Header.Clone(), w.Header().Clone()
