@@ -135,7 +135,8 @@ func relLocation(loc string, hosts ...string) string {
 type Fixture struct {
 	ID        string      `json:"id"`
 	Method    string      `json:"method"`
-	Path      string      `json:"path"` // path plus raw query
+	Path      string      `json:"path"`           // path plus raw query
+	Host      string      `json:"host,omitempty"` // Host header the legacy app saw; replayed as-is
 	Headers   http.Header `json:"headers"`
 	Body      Body        `json:"body"`
 	Expected  Response    `json:"expected"`

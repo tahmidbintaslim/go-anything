@@ -18,7 +18,12 @@ func main() {
 	}
 	mux := http.NewServeMux()
 	registerRoutes(mux)
-	mux.Handle("/", httputil.NewSingleHostReverseProxy(legacy)) // not ported yet
+	proxy := httputil.NewSingleHostReverseProxy(legacy)
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { // not ported yet
+		// Without this, Go adds a sniffed Content-Type when the legacy app sends none.
+		w.Header()["Content-Type"] = nil
+		proxy.ServeHTTP(w, r)
+	})
 
 	addr := getenv("ADDR", ":8080")
 	log.Printf("listening on %s, legacy app at %s", addr, legacy)

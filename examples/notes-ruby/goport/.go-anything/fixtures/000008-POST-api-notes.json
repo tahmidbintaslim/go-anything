@@ -1,0 +1,43 @@
+{
+  "id": "000008-POST-api-notes",
+  "method": "POST",
+  "path": "/api/notes",
+  "host": "127.0.0.1:8300",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "Content-Length": [
+      "36"
+    ],
+    "Content-Type": [
+      "application/json"
+    ],
+    "User-Agent": [
+      "curl/8.5.0"
+    ]
+  },
+  "body": "{\"text\":\"ship it\",\"tags\":[\"launch\"]}",
+  "expected": {
+    "status": 201,
+    "headers": {
+      "Content-Length": [
+        "141"
+      ],
+      "Content-Type": [
+        "application/json"
+      ],
+      "Date": [
+        "Mon, 23 Nov 2026 03:39:28 GMT"
+      ],
+      "Location": [
+        "/api/notes/3"
+      ],
+      "Server": [
+        "WEBrick/1.9.2 (Ruby/3.3.6/2024-11-05)"
+      ]
+    },
+    "body": "{\"id\":3,\"uuid\":\"23801855-902e-4e6d-8a33-427f32054660\",\"text\":\"ship it\",\"score\":0.0,\"tags\":[\"launch\"],\"created_at\":\"2026-11-23T03:39:28.053Z\"}"
+  },
+  "latency_ms": 43
+}

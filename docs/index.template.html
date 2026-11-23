@@ -339,7 +339,7 @@ mux.HandleFunc("GET /api/todos/{id}", getTodo)
   </section>
 
   <section id="tested">
-    <h2>Tested on real servers.<span class="turn">Not only on paper.</span></h2>
+    <h2>Tested on four real stacks.<span class="turn">Not only on paper.</span></h2>
     <p class="intro">Each row was run end to end: record live traffic, replay it against the original,
       then against a Go port where one exists.</p>
     <table class="tested">
@@ -349,7 +349,7 @@ mux.HandleFunc("GET /api/todos/{id}", getTodo)
         <tr><td>PHP 8.3, built-in server</td><td class="res"><span class="pill ok">204/204 replayed</span></td><td>200 requests recorded at 50 at a time with none lost; random ids, <code>date('c')</code>, <code>10.0</code> floats; one mask for session ids.</td></tr>
         <tr><td>Python 3.13, http.server</td><td class="res"><span class="pill ok">3/3 ported</span></td><td>Record, verify against itself, then a Go port of the search route.</td></tr>
         <tr><td>Claude Code, headless</td><td class="res"><span class="pill ok">3 routes ported</span></td><td>Given only the generated CLAUDE.md, it ported three routes to a passing verify without touching the recordings.</td></tr>
-        <tr><td>Ruby</td><td class="res"><span class="pill todo">not yet run</span></td><td>Should work like any HTTP server; no end-to-end run yet.</td></tr>
+        <tr><td>Ruby 3.3, WEBrick</td><td class="res"><span class="pill ok">14/14 ported</span></td><td>Full Go port, plus the front door passing all 14 through untouched. Matched Ruby's <code>1.0</code> floats, WEBrick's HTML 405 page for DELETE and PATCH, and a redirect with no <code>Content-Type</code>.</td></tr>
       </tbody>
     </table>
   </section>

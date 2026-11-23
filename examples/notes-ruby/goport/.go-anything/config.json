@@ -1,0 +1,11 @@
+{
+  "compare_headers": [
+    "Content-Type",
+    "Location"
+  ],
+  "ignore_json_keys": [],
+  "masks": [
+    "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+    "\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:?\\d{2})?"
+  ]
+}

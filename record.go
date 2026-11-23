@@ -69,7 +69,12 @@ func newRecorder(target *url.URL, dir string, start int64, keepSecrets bool) htt
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
 		r.Header.Del("Accept-Encoding") // uncompressed responses keep fixtures readable
+		// The legacy app sees its own host, not the recorder's, so bodies that echo the
+		// Host header (error pages, absolute links) replay identically.
+		clientHost := r.Host
+		r.Host = target.Host
 
+		w.Header()["Content-Type"] = nil // forward the legacy response as-is: no sniffed Content-Type
 		c := &capture{ResponseWriter: w}
 		began := time.Now()
 		proxy.ServeHTTP(c, r)
@@ -86,7 +91,7 @@ func newRecorder(target *url.URL, dir string, start int64, keepSecrets bool) htt
 			respBody = redactBody(respBody, respHeaders.Get("Content-Type"))
 		}
 		if loc := respHeaders.Get("Location"); loc != "" {
-			respHeaders.Set("Location", relLocation(loc, target.Host, r.Host))
+			respHeaders.Set("Location", relLocation(loc, target.Host, clientHost))
 		}
 		// Numbered on completion, so replay order follows the order state changed.
 		n := seq.Add(1)
@@ -94,6 +99,7 @@ func newRecorder(target *url.URL, dir string, start int64, keepSecrets bool) htt
 			ID:        fixtureName(n, r.Method, r.URL.Path),
 			Method:    r.Method,
 			Path:      r.URL.RequestURI(),
+			Host:      target.Host,
 			Headers:   reqHeaders,
 			Body:      reqBody,
 			Expected:  Response{Status: c.status(), Headers: respHeaders, Body: respBody},

@@ -148,6 +148,9 @@ func replay(c *http.Client, target string, f Fixture, extra http.Header) (Respon
 	for k, vs := range extra {
 		req.Header[k] = vs
 	}
+	if f.Host != "" {
+		req.Host = f.Host // the front door passes it through, so legacy sees what it saw at record time
+	}
 	resp, err := c.Do(req)
 	if err != nil {
 		return Response{}, err
@@ -155,7 +158,7 @@ func replay(c *http.Client, target string, f Fixture, extra http.Header) (Respon
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
 	if loc := resp.Header.Get("Location"); loc != "" {
-		resp.Header.Set("Location", relLocation(loc, req.URL.Host))
+		resp.Header.Set("Location", relLocation(loc, req.URL.Host, f.Host))
 	}
 	return Response{Status: resp.StatusCode, Headers: resp.Header, Body: body}, err
 }

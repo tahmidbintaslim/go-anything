@@ -1,0 +1,35 @@
+{
+  "id": "000014-GET-old-notes",
+  "method": "GET",
+  "path": "/old-notes",
+  "host": "127.0.0.1:8300",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "User-Agent": [
+      "curl/8.5.0"
+    ]
+  },
+  "body": "",
+  "expected": {
+    "status": 301,
+    "headers": {
+      "Content-Length": [
+        "50"
+      ],
+      "Content-Type": null,
+      "Date": [
+        "Mon, 23 Nov 2026 03:39:28 GMT"
+      ],
+      "Location": [
+        "/api/notes"
+      ],
+      "Server": [
+        "WEBrick/1.9.2 (Ruby/3.3.6/2024-11-05)"
+      ]
+    },
+    "body": "\u003cHTML\u003e\u003cA HREF=\"/api/notes\"\u003e/api/notes\u003c/A\u003e.\u003c/HTML\u003e\n"
+  },
+  "latency_ms": 44
+}

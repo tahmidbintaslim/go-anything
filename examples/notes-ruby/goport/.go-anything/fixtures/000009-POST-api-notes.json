@@ -1,0 +1,40 @@
+{
+  "id": "000009-POST-api-notes",
+  "method": "POST",
+  "path": "/api/notes",
+  "host": "127.0.0.1:8300",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "Content-Length": [
+      "2"
+    ],
+    "Content-Type": [
+      "application/json"
+    ],
+    "User-Agent": [
+      "curl/8.5.0"
+    ]
+  },
+  "body": "{}",
+  "expected": {
+    "status": 400,
+    "headers": {
+      "Content-Length": [
+        "28"
+      ],
+      "Content-Type": [
+        "application/json"
+      ],
+      "Date": [
+        "Mon, 23 Nov 2026 03:39:28 GMT"
+      ],
+      "Server": [
+        "WEBrick/1.9.2 (Ruby/3.3.6/2024-11-05)"
+      ]
+    },
+    "body": "{\"error\":\"text is required\"}"
+  },
+  "latency_ms": 43
+}

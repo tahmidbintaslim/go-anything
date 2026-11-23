@@ -1,0 +1,34 @@
+{
+  "id": "000012-PATCH-api-notes-2",
+  "method": "PATCH",
+  "path": "/api/notes/2",
+  "host": "127.0.0.1:8300",
+  "headers": {
+    "Accept": [
+      "*/*"
+    ],
+    "User-Agent": [
+      "curl/8.5.0"
+    ]
+  },
+  "body": "",
+  "expected": {
+    "status": 405,
+    "headers": {
+      "Content-Length": [
+        "301"
+      ],
+      "Content-Type": [
+        "text/html; charset=ISO-8859-1"
+      ],
+      "Date": [
+        "Mon, 23 Nov 2026 03:39:28 GMT"
+      ],
+      "Server": [
+        "WEBrick/1.9.2 (Ruby/3.3.6/2024-11-05)"
+      ]
+    },
+    "body": "\u003c!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\"\u003e\n\u003cHTML\u003e\n  \u003cHEAD\u003e\u003cTITLE\u003eMethod Not Allowed\u003c/TITLE\u003e\u003c/HEAD\u003e\n  \u003cBODY\u003e\n    \u003cH1\u003eMethod Not Allowed\u003c/H1\u003e\n    unsupported method 'PATCH'.\n    \u003cHR\u003e\n    \u003cADDRESS\u003e\n     WEBrick/1.9.2 (Ruby/3.3.6/2024-11-05) at\n     127.0.0.1:8300\n    \u003c/ADDRESS\u003e\n  \u003c/BODY\u003e\n\u003c/HTML\u003e\n"
+  },
+  "latency_ms": 2
+}

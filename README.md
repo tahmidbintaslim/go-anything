@@ -11,7 +11,8 @@ go install github.com/tahmidbintaslim/go-anything@latest
 
 [Website](https://tahmidbintaslim.github.io/go-anything/) ·
 [Reference](https://tahmidbintaslim.github.io/go-anything/reference.html) ·
-[Example port and benchmark](examples/todos)
+[Express example and benchmark](examples/todos) ·
+[Ruby example](examples/notes-ruby)
 
 ```sh
 mkdir goapp && cd goapp

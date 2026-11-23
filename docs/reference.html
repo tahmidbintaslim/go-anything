@@ -87,7 +87,9 @@ go-anything verify --target http://localhost:8080   <span class="c"># replay, ex
     <h2 id="record"><code>record</code></h2>
     <p>A reverse proxy to the legacy app. Every request that gets a response is saved as one fixture file,
       numbered in the order responses complete. If the legacy app is unreachable, the client gets a 502 and
-      nothing is saved. A new session continues the numbering, so it never overwrites earlier fixtures.</p>
+      nothing is saved. A new session continues the numbering, so it never overwrites earlier fixtures.
+      The legacy app receives its own host in the <code>Host</code> header, and the proxy forwards responses
+      unchanged (it adds no <code>Content-Type</code> of its own).</p>
     <table>
       <thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
       <tbody>
@@ -125,6 +127,8 @@ go-anything verify --target http://localhost:8080   <span class="c"># replay, ex
         whitespace don't matter, numbers compare by exact value, and a recorded <code>"REDACTED"</code> matches any
         value. The first difference is reported by path, e.g. <code>body.items[0].done</code>.</li>
       <li>Other bodies are compared byte for byte after masks, reporting the first differing byte.</li>
+      <li>Each request is sent with the <code>Host</code> header recorded in its fixture, so a legacy app behind
+        the Go front door sees the same host it saw while recording.</li>
       <li>Redirects are compared, not followed. Requests time out after 30 seconds.</li>
     </ul>
 
@@ -154,6 +158,7 @@ go-anything verify --target http://localhost:8080   <span class="c"># replay, ex
   "id": "000004-GET-api-todos-1",
   "method": "GET",
   "path": "/api/todos/1",
+  "host": "localhost:8000",
   "headers": { "Accept": ["*/*"] },
   "body": "",
   "expected": {

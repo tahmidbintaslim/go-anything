@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/http/httputil"
 	"net/url"
 	"strings"
 	"sync/atomic"
@@ -250,5 +251,56 @@ func TestMatchRoute(t *testing.T) {
 		if got := matchRoute(c.uri, c.route); got != c.want {
 			t.Errorf("matchRoute(%q, %q) = %v", c.uri, c.route, got)
 		}
+	}
+}
+
+// A legacy app that echoes its Host header must replay identically, both directly and
+// through a front door that proxies the request the way the generated main.go does.
+func TestHostEchoReplays(t *testing.T) {
+	legacy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "<address>served by %s</address>", r.Host)
+	}))
+	defer legacy.Close()
+	dir := t.TempDir()
+	u, _ := url.Parse(legacy.URL)
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	defer rec.Close()
+	resp, err := http.Get(rec.URL + "/missing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	fixtures, _ := loadFixtures(dir)
+	if fixtures[0].Host != u.Host || !strings.Contains(string(fixtures[0].Expected.Body), u.Host) {
+		t.Fatalf("legacy should see its own host: %+v", fixtures[0])
+	}
+	front := httptest.NewServer(httputil.NewSingleHostReverseProxy(u))
+	defer front.Close()
+	for _, target := range []string{legacy.URL, front.URL} {
+		var out bytes.Buffer
+		if n, _ := runVerify(target, fixtures, defaultConfig, nil, &out); n != 0 {
+			t.Fatalf("%s should match:\n%s", target, &out)
+		}
+	}
+}
+
+// A legacy response without Content-Type must reach the client without one: Go would
+// otherwise sniff and add "text/html; charset=utf-8" on the way through the proxy.
+func TestRecorderAddsNoContentType(t *testing.T) {
+	legacy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header()["Content-Type"] = nil
+		w.Write([]byte("<HTML>plain</HTML>"))
+	}))
+	defer legacy.Close()
+	u, _ := url.Parse(legacy.URL)
+	rec := httptest.NewServer(newRecorder(u, t.TempDir(), 0, false))
+	defer rec.Close()
+	resp, err := http.Get(rec.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if ct, ok := resp.Header["Content-Type"]; ok {
+		t.Fatalf("proxy added Content-Type %q", ct)
 	}
 }
