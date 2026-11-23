@@ -12,7 +12,7 @@ import (
 const usage = `go-anything: move a legacy HTTP app to Go one route at a time.
 
   go-anything init   --legacy http://localhost:8000   scaffold a Go front door here
-  go-anything record --target http://localhost:8000   proxy :9000 -> legacy, save fixtures
+  go-anything record --target http://localhost:8000   proxy 127.0.0.1:9000 -> legacy, save fixtures
   go-anything verify --target http://localhost:8080   replay fixtures, exit 1 on any mismatch
 
 Run any command with -h for its flags.`

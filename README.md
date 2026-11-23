@@ -9,6 +9,10 @@ and prove each ported route answers exactly like the original.
 go install github.com/tahmidbintaslim/go-anything@latest
 ```
 
+[Website](https://tahmidbintaslim.github.io/go-anything/) ·
+[Reference](https://tahmidbintaslim.github.io/go-anything/reference.html) ·
+[Example port and benchmark](examples/todos)
+
 ```sh
 mkdir goapp && cd goapp
 go-anything init   --legacy http://localhost:8000   # Go front door + CLAUDE.md/AGENTS.md/.cursorrules
@@ -41,7 +45,8 @@ on all 14 recorded requests, then load-tested on the same 4-CPU machine:
 | Idle memory | 55 MB | 257 MB | **8 MB** |
 | Startup | 113 ms | 163 ms | **11 ms** |
 
-Two runs put Go at 7–11x one Express process and 2.6–4.2x a full cluster. The app keeps
+Across all endpoints and two runs, Go served 7.6–14.7x one Express process and 2.5–4.2x a
+full cluster (4.4–13.1x and 3.1–5.1x on a MacBook Pro). The app keeps
 data in memory, so an app that waits on a database will see a smaller gap. Run
 [`bench.sh`](examples/todos/bench.sh) to reproduce, then measure your own app the same way.
 

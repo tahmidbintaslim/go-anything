@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>go-anything reference</title>
+<meta name="description" content="Every go-anything command, flag, config key and exit code.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #EEF2F5; --ink: #13212B; --soft: #4A5B67; --rule: #C3CFD8; --go: #00799E; --term: #13212B; --term-ink: #DCE6EC; --term-dim: #8CA0AD;
+    --sans: "Familjen Grotesk", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #101B23; --ink: #E4ECF1; --soft: #9DB0BC; --rule: #2A3D4A; --go: #3CC3E8; --term: #0B141A; } }
+  :root[data-theme="dark"] { --paper: #101B23; --ink: #E4ECF1; --soft: #9DB0BC; --rule: #2A3D4A; --go: #3CC3E8; --term: #0B141A; }
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 1rem; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); }
+  a { color: inherit; text-underline-offset: 0.2em; }
+  :focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 4px; }
+  code { font-family: var(--mono); font-size: 0.9em; }
+  .layout { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem 4rem; display: grid; gap: 2rem; }
+  @media (min-width: 56rem) { .layout { grid-template-columns: 13rem 1fr; padding: 2.5rem 2rem 5rem; gap: 3.5rem; } }
+  .layout > * { min-width: 0; }
+  aside nav { position: sticky; top: 1.5rem; display: flex; flex-direction: column; gap: 0.35rem; }
+  aside nav a { text-decoration: none; color: var(--soft); font-weight: 500; }
+  aside nav a:hover { color: var(--ink); }
+  aside .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: var(--ink); margin-bottom: 1rem; }
+  aside .brand img { width: 24px; height: 24px; }
+  @media (max-width: 55.99rem) { aside nav { position: static; flex-direction: row; flex-wrap: wrap; gap: 0.5rem 1rem; } aside .brand { width: 100%; margin: 0; } }
+  main { max-width: 46rem; }
+  h1 { font-size: 2.5rem; letter-spacing: -0.025em; line-height: 1.1; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.6rem; letter-spacing: -0.02em; margin: 3rem 0 0.75rem; padding-top: 1.5rem; border-top: 1.5px solid var(--ink); }
+  h2 code { font-size: 0.85em; }
+  p { color: var(--soft); margin: 0 0 1rem; }
+  pre { background: var(--term); color: var(--term-ink); border-radius: 10px; padding: 0.9rem 1.1rem; font: 400 0.8125rem/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 1.25rem; }
+  pre .c { color: var(--term-dim); }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 1.25rem; font-size: 0.9375rem; }
+  th, td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--soft); font-weight: 600; }
+  td:first-child { white-space: nowrap; }
+  td:first-child code { color: var(--go); font-weight: 500; }
+  td.def code { white-space: nowrap; }
+  @media (max-width: 40rem) { td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <nav aria-label="Reference">
+      <a class="brand" href="./"><img src="icon.svg" alt="">go-anything</a>
+      <a href="#init">init</a>
+      <a href="#record">record</a>
+      <a href="#verify">verify</a>
+      <a href="#config">config.json</a>
+      <a href="#fixtures">Fixture files</a>
+      <a href="#exit">Exit codes</a>
+    </nav>
+  </aside>
+  <main>
+    <h1>Reference</h1>
+    <p>go-anything has three commands. Flags take one dash or two (<code>-only</code> and <code>--only</code>
+      are the same). Run any command with <code>-h</code> to print this list for your version.</p>
+<pre>go-anything init   --legacy http://localhost:8000   <span class="c"># scaffold a Go front door</span>
+go-anything record --target http://localhost:8000   <span class="c"># proxy that saves fixtures</span>
+go-anything verify --target http://localhost:8080   <span class="c"># replay, exit 1 on mismatch</span></pre>
+
+    <h2 id="init"><code>init</code></h2>
+    <p>Writes a Go 1.22 project whose <code>ServeMux</code> runs the routes you register in
+      <code>routes.go</code> and proxies every other request to the legacy app. Also writes
+      <code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>.cursorrules</code>, <code>.go-anything/config.json</code>
+      and, if there is none, a <code>.gitignore</code>. It never overwrites a file: if any target exists, it
+      stops before writing anything.</p>
+    <table>
+      <thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>--legacy</code></td><td class="def">required</td><td>URL of the running legacy app, e.g. <code>http://localhost:8000</code>. The generated app reads <code>LEGACY_URL</code> at runtime and falls back to this.</td></tr>
+        <tr><td><code>--module</code></td><td class="def"><code>app</code></td><td>Go module path for the generated project.</td></tr>
+        <tr><td><code>--out</code></td><td class="def"><code>.</code></td><td>Directory to create the project in.</td></tr>
+      </tbody>
+    </table>
+    <p>The generated server listens on <code>ADDR</code> (default <code>:8080</code>). Register ported routes with
+      their method, for example <code>mux.HandleFunc("GET /api/todos/{id}", getTodo)</code>, so other methods on
+      the same path still reach the legacy app. Use <code>GET /{$}</code> for the root alone.</p>
+
+    <h2 id="record"><code>record</code></h2>
+    <p>A reverse proxy to the legacy app. Every request that gets a response is saved as one fixture file,
+      numbered in the order responses complete. If the legacy app is unreachable, the client gets a 502 and
+      nothing is saved. A new session continues the numbering, so it never overwrites earlier fixtures.</p>
+    <table>
+      <thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>--target</code></td><td class="def">required</td><td>Legacy app URL.</td></tr>
+        <tr><td><code>--listen</code></td><td class="def"><code>127.0.0.1:9000</code></td><td>Address the proxy listens on. Use <code>:9000</code> to accept traffic from other machines.</td></tr>
+        <tr><td><code>--dir</code></td><td class="def"><code>.go-anything/fixtures</code></td><td>Where fixtures are written (files mode 0600).</td></tr>
+        <tr><td><code>--keep-secrets</code></td><td class="def">off</td><td>Save secrets as-is instead of <code>REDACTED</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>Without <code>--keep-secrets</code>, these become <code>REDACTED</code>: the headers <code>Authorization</code>,
+      <code>Proxy-Authorization</code>, <code>Cookie</code>, <code>Set-Cookie</code>, <code>X-Api-Key</code> and
+      <code>X-Auth-Token</code>, and in JSON or form bodies any field named password, passwd, secret, client_secret,
+      token, access_token, refresh_token, id_token, api_key, private_key, card_number, cvv or ssn (case and
+      <code>_</code>/<code>-</code> ignored). Responses are recorded uncompressed.</p>
+
+    <h2 id="verify"><code>verify</code></h2>
+    <p>Replays fixtures in recorded order against a server and compares each response with the recorded one.
+      It prints every failure, then <code>N/M fixtures matched</code>.</p>
+    <table>
+      <thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>--target</code></td><td class="def"><code>http://localhost:8080</code></td><td>Server to check.</td></tr>
+        <tr><td><code>--only</code></td><td class="def">all</td><td>Replay one route. Matches whole path segments: <code>/api/todos</code> covers <code>/api/todos</code>, <code>/api/todos/1</code> and <code>/api/todos?done=true</code>; <code>/</code> is only the root.</td></tr>
+        <tr><td><code>-H</code></td><td class="def">none</td><td>Header added to every request, e.g. <code>-H "Authorization: Bearer test"</code>. Repeatable.</td></tr>
+        <tr><td><code>--secret</code></td><td class="def">none</td><td>Value for a <code>REDACTED</code> request body field, e.g. <code>--secret password=test-pass</code>. Repeatable.</td></tr>
+        <tr><td><code>--config</code></td><td class="def"><code>.go-anything/config.json</code></td><td>Comparison rules. Missing file: defaults.</td></tr>
+        <tr><td><code>--dir</code></td><td class="def"><code>.go-anything/fixtures</code></td><td>Fixture directory.</td></tr>
+      </tbody>
+    </table>
+    <p>How it compares:</p>
+    <ul>
+      <li>Status code, then each header in <code>compare_headers</code> (case and spaces ignored). An absolute
+        <code>Location</code> pointing at the server itself counts as relative.</li>
+      <li>Bodies that parse as JSON on both sides are compared structurally after masks are applied: key order and
+        whitespace don't matter, numbers compare by exact value, and a recorded <code>"REDACTED"</code> matches any
+        value. The first difference is reported by path, e.g. <code>body.items[0].done</code>.</li>
+      <li>Other bodies are compared byte for byte after masks, reporting the first differing byte.</li>
+      <li>Redirects are compared, not followed. Requests time out after 30 seconds.</li>
+    </ul>
+
+    <h2 id="config"><code>.go-anything/config.json</code></h2>
+    <p><code>init</code> writes the defaults. Keys you leave out keep their defaults.</p>
+<pre>{
+  "compare_headers": ["Content-Type", "Location"],
+  "ignore_json_keys": [],
+  "masks": [
+    "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
+    "\\d{4}-\\d{2}-\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:?\\d{2})?"
+  ]
+}</pre>
+    <table>
+      <thead><tr><th scope="col">Key</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>compare_headers</code></td><td>Response headers that must match.</td></tr>
+        <tr><td><code>ignore_json_keys</code></td><td>Object keys dropped at any depth before comparing JSON.</td></tr>
+        <tr><td><code>masks</code></td><td>Go regular expressions replaced with <code>&lt;masked&gt;</code> in both bodies before comparing. The defaults cover UUIDs and ISO-8601 timestamps. Add one only after confirming the value changes on every request, for example by running verify against the legacy app itself.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="fixtures">Fixture files</h2>
+    <p>One JSON file per request, named <code>NNNNNN-METHOD-path.json</code>. Text bodies are stored as strings,
+      binary ones as <code>{"base64": "…"}</code>. Never edit them to make verify pass; record again instead.</p>
+<pre>{
+  "id": "000004-GET-api-todos-1",
+  "method": "GET",
+  "path": "/api/todos/1",
+  "headers": { "Accept": ["*/*"] },
+  "body": "",
+  "expected": {
+    "status": 200,
+    "headers": { "Content-Type": ["application/json; charset=utf-8"] },
+    "body": "{\"id\":1,\"title\":\"buy milk\",\"done\":false,\"created_at\":\"2026-11-22T04:28:10.992Z\"}"
+  },
+  "latency_ms": 2
+}</pre>
+
+    <h2 id="exit">Exit codes</h2>
+    <table>
+      <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>0</code></td><td>Success. For verify: every replayed fixture matched.</td></tr>
+        <tr><td><code>1</code></td><td>verify found at least one mismatch, or a command failed (bad URL, unreadable config, no fixtures, port in use).</td></tr>
+        <tr><td><code>2</code></td><td>Unknown command or invalid flag.</td></tr>
+      </tbody>
+    </table>
+    <p><a href="./">Back to go-anything</a> · <a href="https://github.com/tahmidbintaslim/go-anything">Source on GitHub</a></p>
+  </main>
+</div>
+</body>
+</html>

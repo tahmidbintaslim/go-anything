@@ -37,9 +37,25 @@ server, so compare ratios rather than absolute numbers. Run 2:
 | Idle memory (RSS) | 55 MB | 257 MB | 7–8 MB |
 | Deployable size | 4.7 MB node_modules + 118 MB Node runtime | same | one 8.7 MB static binary |
 
-Across both runs the Go port served **7–11x** the requests of a single Express process
-and **2.6–4.2x** Express clustered across all cores, with p99 latency of 5–6 ms versus
-14–40 ms. Express varied by about 30% between runs, the Go port by under 5%.
+Across all three endpoints and both runs the Go port served **7.6–14.7x** the requests of a
+single Express process and **2.5–4.2x** Express clustered across all cores, with p99 latency
+of 4.8–6.3 ms versus 12–40 ms. Express varied by about 30% between runs, the Go port by 6% or less.
+
+### Second machine: a MacBook Pro
+
+Two runs on a 2018 13" MacBook Pro (Intel Core i5-8259U, 8 cores, 8 GB, macOS 15.8),
+Node v26.13.1, Go 1.27.4, same settings:
+
+| Server | GET /api/todos/1 req/s | GET ?done=true req/s | POST req/s | p99 ms | Idle memory |
+|---|---|---|---|---|---|
+| Express (1 process) | 7,816–8,694 | 5,390–11,073 | 2,434–8,294 | 11–259 | 57 MB |
+| Express (cluster, 8 workers) | 7,595–13,620 | 9,204–14,870 | 8,458–12,439 | 82–204 | 486–489 MB |
+| **Go port** | **38,682–42,750** | **34,917–52,710** | **31,952–49,283** | **4.9–12.6** | **5–6 MB** |
+
+Here the Go port served **4.4–13x** one Express process and **3.1–5.1x** the 8-worker
+cluster. Eight Node workers need almost 500 MB before serving a request, which this 8 GB
+laptop felt: the cluster's p99 latency reached 80–200 ms. Startup times on macOS varied too
+much between runs (Gatekeeper scans new binaries) to report.
 
 What these numbers do not show: this app keeps its data in memory. In an app that waits on
 a database, the database often dominates and the gap narrows. Measure your own app the
