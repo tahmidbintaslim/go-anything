@@ -1,18 +1,64 @@
-# go-anything
+<p align="center">
+  <a href="https://tahmidbintaslim.github.io/go-anything/">
+    <img src="docs/icon.png" width="120" height="120" alt="go-anything">
+  </a>
+</p>
 
-Move a legacy HTTP app (Node, PHP, Python, Ruby, anything) to Go one route at a time,
-and prove each ported route answers exactly like the original.
+<h1 align="center">go-anything</h1>
 
-![go-anything recording an Express app, catching a renamed JSON field, then passing](docs/demo.gif)
+<p align="center"><b>Move a legacy HTTP app to Go one route at a time, and prove each ported route answers exactly like the original. Free and open source, runs on your machine, no account.</b></p>
+
+<p align="center">
+<a href="https://github.com/tahmidbintaslim/go-anything/releases/latest"><img src="https://img.shields.io/github/v/release/tahmidbintaslim/go-anything?style=flat&colorA=111111&colorB=00718F&label=release" alt="Latest release"></a>
+<a href="https://github.com/tahmidbintaslim/go-anything/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tahmidbintaslim/go-anything/ci.yml?branch=main&style=flat&colorA=111111&label=ci" alt="CI"></a>
+<a href="https://pkg.go.dev/github.com/tahmidbintaslim/go-anything"><img src="https://img.shields.io/badge/go-reference-111111?style=flat&colorA=111111&colorB=00718F" alt="Go reference"></a>
+<a href="https://github.com/tahmidbintaslim/go-anything/stargazers"><img src="https://img.shields.io/github/stars/tahmidbintaslim/go-anything?style=flat&colorA=111111&colorB=00718F&label=stars" alt="GitHub stars"></a>
+<a href="#license"><img src="https://img.shields.io/badge/license-MIT-111111?style=flat&colorA=111111&colorB=00718F" alt="MIT license"></a>
+</p>
+
+> go-anything has no translator inside. You, or your coding agent, write the Go. go-anything records
+> what the old app answers, puts a Go front door in front of it, and only calls a route done when
+> every recorded request gets the same answer from Go.
+
+<p align="center">
+  <img src="docs/demo.gif" width="880" alt="go-anything recording an Express app, catching a renamed JSON field, then passing">
+</p>
+
+**Contents:** [Why](#why) · [Install](#install) · [Try it](#try-it) · [Results](#results) · [Numbers](#numbers) · [How it works](#how-it-works) · [Coding agents](#coding-agents) · [Security and privacy](#security-and-privacy) · [Limits](#limits) · [License](#license)
+
+## Why
+
+Coding agents made rewriting cheap. The hard part is the question after: does the Go version
+answer the same? Same status, same headers, same JSON, same edge cases.
+
+- **Done means same answers, not "it compiles".** `verify` exits 0 only when every recorded
+  request matches, and names the field path of every mismatch.
+- **One route at a time.** The Go front door serves the routes you ported and proxies the rest to
+  the old app, so you can deploy it on day one and switch the old app off when the last route passes.
+- **Runs on your machine.** One static binary, standard library only, no telemetry, no account.
+- **Checked on real stacks.** Express, PHP, Python and Ruby apps recorded and ported. See [Results](#results).
+
+## Install
+
+Paste this into your coding agent:
+
+```text
+Install go-anything with go install github.com/tahmidbintaslim/go-anything@latest. Record my app's traffic with go-anything record, run go-anything init, then port routes to Go one at a time until go-anything verify exits 0.
+```
+
+Or install it yourself:
 
 ```sh
 go install github.com/tahmidbintaslim/go-anything@latest
 ```
 
-[Website](https://tahmidbintaslim.github.io/go-anything/) ·
-[Reference](https://tahmidbintaslim.github.io/go-anything/reference.html) ·
-[Express example and benchmark](examples/todos) ·
-[Ruby example](examples/notes-ruby)
+No Go? Download the archive for macOS, Linux or Windows (Intel or ARM) from the
+[latest release](https://github.com/tahmidbintaslim/go-anything/releases/latest), check it against `checksums.txt`, and put `go-anything` on
+your `PATH`.
+
+**Agents:** read [llms.txt](https://tahmidbintaslim.github.io/go-anything/llms.txt) for the install steps, every command and the porting loop.
+
+## Try it
 
 ```sh
 mkdir goapp && cd goapp
@@ -23,16 +69,21 @@ go-anything verify --target http://localhost:8000   # the recording must pass ag
 go-anything verify --target http://localhost:8080 --only /api/search
 ```
 
-- **record**: a reverse proxy that saves every request/response pair to
-  `.go-anything/fixtures/NNNNNN-METHOD-path.json`, numbered in completion order.
-- **init**: a Go 1.22 `ServeMux`. Routes you register run in Go, and `/` falls through
-  to `httputil.ReverseProxy` to the legacy app. Deploy it in front of the legacy app
-  on day one.
-- **verify**: replays fixtures in order. It compares status, `compare_headers`, and
-  body (JSON compared structurally, with the first differing path reported). It lists
-  every failure and exits 1 on any mismatch. Rules live in `.go-anything/config.json`:
-  `masks` (regexes, UUID and ISO-timestamp by default), `ignore_json_keys`,
-  `compare_headers`.
+[Website](https://tahmidbintaslim.github.io/go-anything/) · [Reference](https://tahmidbintaslim.github.io/go-anything/reference.html) ·
+[Express example and benchmark](examples/todos) · [Ruby example](examples/notes-ruby)
+
+## Results
+
+Each row was run end to end: record live traffic, replay it against the original, then against a
+Go port where one exists.
+
+| Legacy stack | Result | What was covered |
+|---|---|---|
+| [Node 22, Express 4](examples/todos) | 14/14 ported | Full Go port: JSON, gzip, cookies, form login, bearer auth, redirects, binary, a 2^53 integer |
+| PHP 8.3, built-in server | 204/204 replayed | 200 requests recorded at 50 at a time with none lost; random ids, `date('c')`, `10.0` floats; one mask for session ids |
+| Python 3.13, http.server | 3/3 ported | Record, verify against itself, then a Go port of the search route |
+| Claude Code, headless | 3 routes ported | Given only the generated CLAUDE.md, it ported three routes to a passing verify without touching the recordings |
+| [Ruby 3.3, WEBrick](examples/notes-ruby) | 14/14 ported | Full Go port, plus the front door passing all 14 through untouched; Ruby's `1.0` floats, WEBrick's HTML 405 page, a redirect with no `Content-Type` |
 
 ## Numbers
 
@@ -51,6 +102,19 @@ full cluster (4.4–13.1x and 3.1–5.1x on a MacBook Pro). The app keeps
 data in memory, so an app that waits on a database will see a smaller gap. Run
 [`bench.sh`](examples/todos/bench.sh) to reproduce, then measure your own app the same way.
 
+## How it works
+
+- **record**: a reverse proxy that saves every request/response pair to
+  `.go-anything/fixtures/NNNNNN-METHOD-path.json`, numbered in completion order.
+- **init**: a Go 1.22 `ServeMux`. Routes you register run in Go, and `/` falls through
+  to `httputil.ReverseProxy` to the legacy app. Deploy it in front of the legacy app
+  on day one.
+- **verify**: replays fixtures in order. It compares status, `compare_headers`, and
+  body (JSON compared structurally, with the first differing path reported). It lists
+  every failure and exits 1 on any mismatch. Rules live in `.go-anything/config.json`:
+  `masks` (regexes, UUID and ISO-timestamp by default), `ignore_json_keys`,
+  `compare_headers`.
+
 ## Coding agents
 
 `init` writes the porting loop into `CLAUDE.md`, `AGENTS.md` and `.cursorrules`. The agent
@@ -62,7 +126,7 @@ claude plugin install go-anything@go-anything
 codex plugin marketplace add tahmidbintaslim/go-anything    # Codex
 ```
 
-## Data and network
+## Security and privacy
 
 - `record` listens on 127.0.0.1:9000 and writes traffic to `.go-anything/fixtures/` on
   your machine (files mode 0600). Fixtures can contain personal data from the traffic you
@@ -87,6 +151,21 @@ codex plugin marketplace add tahmidbintaslim/go-anything    # Codex
 - An absolute `Location` pointing at the app itself is compared as a relative path.
   Hosts inside bodies are compared as-is.
 
+## Support
+
+<p align="center">
+  <a href="https://buymeacoffee.com/09071998"><img src="https://img.shields.io/badge/Buy_me_a_coffee-%E2%98%95-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
+</p>
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Licensed under [MIT](./LICENSE). Ports and generated code in your repository are yours.
+
+Unless you explicitly state otherwise, any contribution you intentionally submit for inclusion in
+go-anything is licensed under MIT, without any additional terms or conditions.
+
+## Community
+
+Bugs and requests in [issues](https://github.com/tahmidbintaslim/go-anything/issues). Want to help? Read [CONTRIBUTING.md](./CONTRIBUTING.md).
+Security problems go through [SECURITY.md](./SECURITY.md), and everyone follows the
+[code of conduct](./CODE_OF_CONDUCT.md).

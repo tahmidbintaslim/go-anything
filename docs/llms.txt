@@ -1,0 +1,70 @@
+# go-anything
+
+> Move a legacy HTTP app (Node, PHP, Python, Ruby, anything) to Go one route at a time, and prove
+> each ported route answers exactly like the original. One static Go binary, standard library only,
+> runs locally, no telemetry, MIT.
+
+go-anything has no translator inside. You write the Go. It records what the old app answers, scaffolds
+a Go front door that serves ported routes and reverse-proxies everything else to the old app, and
+replays the recording to check each route.
+
+## Install
+
+- With Go 1.22+: `go install github.com/tahmidbintaslim/go-anything@latest`
+- Without Go: download the archive for your OS and CPU from
+  https://github.com/tahmidbintaslim/go-anything/releases/latest, check it against `checksums.txt`,
+  put `go-anything` on PATH.
+- Claude Code skill: `claude plugin marketplace add tahmidbintaslim/go-anything` then
+  `claude plugin install go-anything@go-anything`
+- Codex skill: `codex plugin marketplace add tahmidbintaslim/go-anything`
+
+## The porting loop
+
+1. Start the legacy app (say on :8000).
+2. `go-anything record --target http://localhost:8000` and send real traffic to 127.0.0.1:9000
+   (use the app, or run its tests against that address). Ctrl-C when done.
+3. `go-anything verify --target http://localhost:8000` must pass against the legacy app itself.
+   If it fails, add masks to `.go-anything/config.json` for values that change every run.
+4. `go-anything init --legacy http://localhost:8000` writes the Go front door, `routes.go`,
+   `CLAUDE.md`, `AGENTS.md` and `.cursorrules`.
+5. Port ONE route: register it in `routes.go` with its method, e.g.
+   `mux.HandleFunc("GET /api/todos/{id}", getTodo)`. Build and run on :8080.
+6. Reset the legacy database to its recorded state, then
+   `go-anything verify --target http://localhost:8080 --only /api/todos`.
+7. Move to the next route only when verify exits 0. Never edit fixtures to make a port pass.
+
+## Commands
+
+- `init --legacy URL [--module app] [--out .]`: scaffold the Go front door. Never overwrites files.
+  The server listens on ADDR (default :8080) and proxies to LEGACY_URL (default: --legacy).
+- `record --target URL [--listen 127.0.0.1:9000] [--dir .go-anything/fixtures] [--keep-secrets]`:
+  proxy and save every request/response pair as `NNNNNN-METHOD-path.json`, numbered in completion order.
+- `verify [--target http://localhost:8080] [--dir ...] [--config .go-anything/config.json] [--only /route] [-H "Name: value"]... [--secret field=value]...`:
+  replay fixtures in order, list every mismatch with its field path, exit 1 on any.
+
+## What verify compares
+
+- Status code and `compare_headers` (Content-Type and Location by default; an
+  absolute Location pointing at the app itself counts as relative).
+- JSON bodies structurally: key order and whitespace ignored, numbers compared by exact value
+  (1 equals 1.0). `ignore_json_keys` drops keys at any depth; `masks` are regexes blanked in both
+  bodies (UUIDs and ISO timestamps by default). A recorded `REDACTED` value matches anything.
+- Other bodies byte for byte.
+
+## Secrets
+
+`record` replaces Authorization, Cookie, Set-Cookie, X-Api-Key and similar headers, and password,
+token, access_token, api_key, secret and similar JSON/form fields with `REDACTED`. Give verify test
+values with `--secret password=test-pass` and `-H "Authorization: Bearer test"`. Fixtures are written
+0600 and may still contain personal data; review before committing.
+
+## Limits
+
+Parity is proven only for recorded traffic. Writes replay in order, so reset state between runs.
+Side effects (email, queues, outbound HTTP) are not checked.
+
+## Links
+
+- Website: https://tahmidbintaslim.github.io/go-anything/
+- Reference: https://tahmidbintaslim.github.io/go-anything/reference.html
+- Source: https://github.com/tahmidbintaslim/go-anything

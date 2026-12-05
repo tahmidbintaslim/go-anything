@@ -1,0 +1,59 @@
+name: Bug report
+description: Something go-anything did wrong, or a verify result that looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. A security problem goes through the private report in SECURITY.md instead.
+
+        **Don't paste secrets or private data.** Fixtures in `.go-anything/fixtures/` contain real
+        requests and responses from your app. A minimal repro with made-up data is enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The commands, and a tiny legacy app if you can (one file is ideal).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: The full error or the relevant verify lines.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: go-anything version
+      description: The release tag, or the commit you built from.
+    validations:
+      required: true
+  - type: dropdown
+    id: stack
+    attributes:
+      label: Legacy stack
+      options:
+        - Node.js
+        - PHP
+        - Python
+        - Ruby
+        - Other
+        - Not stack specific
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: macOS 26 arm64, Go 1.27.4, Node 22
+    validations:
+      required: true
