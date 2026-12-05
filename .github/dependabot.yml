@@ -8,6 +8,9 @@ updates:
     directory: /examples/todos/legacy
     schedule:
       interval: weekly
+    ignore: # the example and its fixtures are Express 4; a major bump would change what was recorded
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
