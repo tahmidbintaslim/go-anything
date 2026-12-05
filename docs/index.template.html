@@ -16,7 +16,7 @@
 <style>
   :root {
     --paper: #EEF2F5; --panel: #E3E9EE; --ink: #13212B; --ink-soft: #4A5B67; --rule: #C3CFD8;
-    --go: #00799E; --legacy: #A86A12; --fail: #B83A26; --ok: #1E7A4C;
+    --go: #00718F; --legacy: #94600F; --fail: #B83A26; --ok: #1E7A4C;
     --term: #13212B; --term-ink: #DCE6EC; --term-dim: #8CA0AD; --term-ok: #6FD6A0; --term-bad: #F29A86;
     --sans: "Familjen Grotesk", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
   }
@@ -36,6 +36,8 @@
   body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.55 var(--sans); }
   a { color: inherit; text-underline-offset: 0.2em; }
   :focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 4px; }
+  [hidden] { display: none !important; } /* .install-panel sets display, which would beat the attribute */
+  ::selection { background: var(--go); color: var(--paper); }
   code { font-family: var(--mono); font-size: 0.9em; }
   p code, li code, td code { white-space: nowrap; }
   .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem; }
@@ -84,7 +86,7 @@
 
   /* Measured strip */
   .strip { display: grid; gap: 1.25rem; padding: 0 0 3.5rem; }
-  @media (min-width: 46rem) { .strip { grid-template-columns: repeat(3, 1fr) auto; align-items: end; } }
+  @media (min-width: 46rem) { .strip { grid-template-columns: repeat(3, 1fr) auto; align-items: start; } .strip a { align-self: end; } } }
   .strip div { border-top: 1.5px solid var(--ink); padding-top: 0.75rem; }
   .strip b { display: block; font-size: 2rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
   .strip span { color: var(--ink-soft); font-size: 0.9375rem; }
@@ -144,7 +146,7 @@
   .bench .b { height: 10px; border-radius: 5px; background: var(--legacy); min-width: 2px; }
   .bench tr.go .b { background: var(--go); }
   .bench tr.go td:first-child { font-weight: 700; }
-  @media (max-width: 40rem) { .bench .barcell { display: none; } }
+  @media (max-width: 40rem) { .bench .barcell { display: none; } .bench th, .bench td { padding-right: 0.5rem; font-size: 0.875rem; } .bench td:last-child, .bench th:last-child { padding-right: 0; } }
   .machine { color: var(--ink-soft); font-size: 0.9375rem; margin: 0 0 1rem; }
 
   /* Steps: a real sequence, so numbered */
@@ -167,7 +169,11 @@
   .tested td.res { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .pill { display: inline-block; font: 600 0.8125rem/1 var(--sans); padding: 0.3rem 0.55rem; border-radius: 999px; border: 1.5px solid currentColor; }
   .pill.ok { color: var(--ok); } .pill.todo { color: var(--ink-soft); }
-  @media (max-width: 40rem) { .tested td:nth-child(3), .tested th:nth-child(3) { display: none; } .tested td:first-child { white-space: normal; } }
+  @media (max-width: 40rem) { /* stack the coverage text under each row instead of dropping it */
+    .tested thead { display: none; }
+    .tested tr { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; border-bottom: 1px solid var(--rule); padding: 0.8rem 0; }
+    .tested td { border: 0; padding: 0; } .tested td:first-child { white-space: normal; }
+    .tested td:nth-child(3) { grid-column: 1 / -1; padding-top: 0.4rem; color: var(--ink-soft); } }
 
   .two { display: grid; gap: 2.5rem; }
   @media (min-width: 52rem) { .two { grid-template-columns: 1fr 1fr; gap: 4rem; } }

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root { --paper: #EEF2F5; --ink: #13212B; --soft: #4A5B67; --rule: #C3CFD8; --go: #00799E; --term: #13212B; --term-ink: #DCE6EC; --term-dim: #8CA0AD;
+  :root { --paper: #EEF2F5; --ink: #13212B; --soft: #4A5B67; --rule: #C3CFD8; --go: #00718F; --term: #13212B; --term-ink: #DCE6EC; --term-dim: #8CA0AD;
     --sans: "Familjen Grotesk", system-ui, sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #101B23; --ink: #E4ECF1; --soft: #9DB0BC; --rule: #2A3D4A; --go: #3CC3E8; --term: #0B141A; } }
   :root[data-theme="dark"] { --paper: #101B23; --ink: #E4ECF1; --soft: #9DB0BC; --rule: #2A3D4A; --go: #3CC3E8; --term: #0B141A; }
@@ -19,6 +19,7 @@
   body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); }
   a { color: inherit; text-underline-offset: 0.2em; }
   :focus-visible { outline: 3px solid var(--go); outline-offset: 3px; border-radius: 4px; }
+  ::selection { background: var(--go); color: var(--paper); }
   code { font-family: var(--mono); font-size: 0.9em; }
   .layout { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem 4rem; display: grid; gap: 2rem; }
   @media (min-width: 56rem) { .layout { grid-template-columns: 13rem 1fr; padding: 2.5rem 2rem 5rem; gap: 3.5rem; } }
@@ -42,7 +43,11 @@
   td:first-child { white-space: nowrap; }
   td:first-child code { color: var(--go); font-weight: 500; }
   td.def code { white-space: nowrap; }
-  @media (max-width: 40rem) { td:first-child { white-space: normal; } }
+  @media (max-width: 40rem) { /* stack: flag and default on one line, meaning below */
+    thead { display: none; }
+    tr { display: grid; grid-template-columns: auto 1fr; column-gap: 0.75rem; border-bottom: 1px solid var(--rule); padding: 0.6rem 0; }
+    td { border: 0; padding: 0; min-width: 0; } td.def { color: var(--soft); overflow-wrap: anywhere; } td.def code { white-space: normal; }
+    td:nth-child(3) { grid-column: 1 / -1; padding-top: 0.3rem; } }
 </style>
 </head>
 <body>
