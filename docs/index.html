@@ -214,7 +214,7 @@
     border: 1px solid rgba(0,173,216,.35); border-radius: 50%; width: 1.75rem; height: 1.75rem; }
   .loop li b { color: var(--ink); font-weight: 500; }
   .file .win-bar { justify-content: flex-start; gap: 0.6rem; }
-  .file pre { margin: 0; padding: 1rem 1.1rem 1.25rem; font: 400 0.8125rem/1.7 var(--mono); color: var(--ink-2); white-space: pre; overflow-x: auto; }
+  .file pre { margin: 0; padding: 1rem 1.1rem 1.25rem; font: 400 0.8125rem/1.7 var(--mono); color: var(--ink-2); white-space: pre; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
   .file pre .h { color: var(--ink); font-weight: 500; } .file pre .k { color: var(--go-ink); }
   .agents-proof { margin-top: 1.5rem; display: flex; gap: 0.75rem; align-items: baseline; color: var(--ink-2); font-size: 0.9375rem; }
   .agents-proof b { color: var(--ok); font: 500 0.875rem var(--mono); white-space: nowrap; }
@@ -478,7 +478,7 @@ claude plugin install go-anything@go-anything</pre><button type="button" class="
           <div><dt>p99 latency</dt><dd>4.8 ms<small>Express: 19.6 ms</small></dd></div>
           <div><dt>Idle memory</dt><dd>8 MB<small>Express: 55 MB</small></dd></div>
           <div><dt>Startup</dt><dd>11 ms<small>Express: 113 ms</small></dd></div>
-          <div><dt>p99 vs Express cluster</dt><dd>4.8 ms<small>Express ×4: 13.9 ms</small></dd></div>
+          <div><dt>Throughput vs 1 process</dt><dd>8.1x<small>57,432 vs 7,061 req/s</small></dd></div>
         </dl>
       </div>
     </div>
@@ -493,7 +493,7 @@ claude plugin install go-anything@go-anything</pre><button type="button" class="
         <dl class="facts">
           <div><dt>p99 latency</dt><dd>9.5 ms<small>Express: 22.2 ms</small></dd></div>
           <div><dt>Idle memory</dt><dd>5 MB<small>Express: 57 MB</small></dd></div>
-          <div><dt>p99 vs Express cluster</dt><dd>9.5 ms<small>Express ×8: 125 ms</small></dd></div>
+          <div><dt>Throughput vs cluster</dt><dd>3.1x<small>42,750 vs 13,620 req/s</small></dd></div>
           <div><dt>Throughput vs 1 process</dt><dd>4.9x<small>42,750 vs 8,694 req/s</small></dd></div>
         </dl>
       </div>
