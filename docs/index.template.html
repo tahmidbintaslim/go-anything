@@ -10,6 +10,7 @@
 <meta property="og:description" content="Record real traffic, ship a Go front door on day one, and let your agent port routes until verify exits 0. Express, PHP, Python, Ruby: anything that speaks HTTP.">
 <meta property="og:image" content="https://tahmidbintaslim.github.io/go-anything/og.png">
 <meta property="og:url" content="https://tahmidbintaslim.github.io/go-anything/">
+<link rel="canonical" href="https://tahmidbintaslim.github.io/go-anything/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +49,7 @@
   .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
   .brand img { width: 22px; height: 22px; }
   .bar nav { display: flex; align-items: center; gap: 1.5rem; font-size: 0.875rem; }
-  .bar nav a { color: var(--ink-2); text-decoration: none; transition: color .15s; }
+  .bar nav a { display: inline-block; padding-block: 0.15rem; color: var(--ink-2); text-decoration: none; transition: color .15s; }
   .bar nav a:hover { color: var(--ink); }
   @media (max-width: 52rem) { .bar nav a.opt { display: none; } }
 
@@ -94,6 +95,7 @@
     font: 500 0.875rem var(--sans); color: var(--ink-3); cursor: pointer; margin-bottom: -1px; transition: color .15s; }
   .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
   .tabs button:hover { color: var(--ink); }
+  @media (max-width: 30rem) { .tabs { flex-wrap: wrap; } }
 
   /* App window: the product shot */
   .window { margin: 4rem auto 0; max-width: 64rem; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-1);
@@ -215,6 +217,7 @@
   .loop li b { color: var(--ink); font-weight: 500; }
   .file .win-bar { justify-content: flex-start; gap: 0.6rem; }
   .file pre { margin: 0; padding: 1rem 1.1rem 1.25rem; font: 400 0.8125rem/1.7 var(--mono); color: var(--ink-2); white-space: pre; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+  .file pre:focus-visible { outline: 2px solid var(--go-ink); outline-offset: -2px; }
   .file pre .h { color: var(--ink); font-weight: 500; } .file pre .k { color: var(--go-ink); }
   .agents-proof { margin-top: 1.5rem; display: flex; gap: 0.75rem; align-items: baseline; color: var(--ink-2); font-size: 0.9375rem; }
   .agents-proof b { color: var(--ok); font: 500 0.875rem var(--mono); white-space: nowrap; }
@@ -279,7 +282,7 @@
 
   footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--ink-3); font-size: 0.875rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; }
   footer nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-  footer a { text-decoration: none; } footer a:hover { color: var(--ink); }
+  footer a { display: inline-block; padding-block: 0.15rem; text-decoration: none; } footer a:hover { color: var(--ink); }
   @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -438,7 +441,7 @@ claude plugin install go-anything@go-anything</pre><button type="button" class="
       </div>
       <figure class="window file" style="margin:0" aria-label="Excerpt of the AGENTS.md file that init writes">
         <div class="win-bar"><b>AGENTS.md</b><span>written by go-anything init</span></div>
-<pre><span class="h">## The loop</span>
+<pre tabindex="0"><span class="h">## The loop</span>
 
 1. Pick ONE route that is not ported yet. Read its fixtures to
    learn the inputs and the exact status, Content-Type and body.
