@@ -52,6 +52,9 @@ Or install it yourself:
 go install github.com/tahmidbintaslim/go-anything@latest
 ```
 
+Installing the CLI from source requires Go 1.24.7 or newer. Use a current, patched Go release.
+The starter project created by `init` still targets Go 1.22.
+
 No Go? Download the archive for macOS, Linux or Windows (Intel or ARM) from the
 [latest release](https://github.com/tahmidbintaslim/go-anything/releases/latest), check it against `checksums.txt`, and put `go-anything` on
 your `PATH`.

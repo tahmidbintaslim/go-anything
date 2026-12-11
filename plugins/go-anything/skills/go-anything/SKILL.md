@@ -2,7 +2,7 @@
 name: go-anything
 description: Port a legacy HTTP server (Node/Express, PHP, Python, Ruby or any stack) to Go one route at a time with recorded parity checks. Use when the user wants to rewrite, migrate or port a web app or API to Go, or to prove a Go handler responds exactly like an existing endpoint.
 license: MIT
-compatibility: Requires the Go toolchain (1.22+) and a running copy of the legacy app. Installs the go-anything CLI with go install.
+compatibility: Installing the go-anything CLI with go install requires Go 1.24.7+; use a current, patched Go release. The workflow needs a running copy of the legacy app.
 metadata:
   version: "0.1.0"
   homepage: https://github.com/tahmidbintaslim/go-anything
