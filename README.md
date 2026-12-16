@@ -118,6 +118,12 @@ data in memory, so an app that waits on a database will see a smaller gap. Run
   `masks` (regexes, UUID and ISO-timestamp by default), `ignore_json_keys`,
   `compare_headers`.
 
+## Architecture
+
+![go-anything architecture: record, init, verify and the Go front door](docs/architecture.svg)
+
+Source: [`docs/architecture.excalidraw`](docs/architecture.excalidraw) (open it at [excalidraw.com](https://excalidraw.com)).
+
 ## Coding agents
 
 `init` writes the porting loop into `CLAUDE.md`, `AGENTS.md` and `.cursorrules`. The agent
