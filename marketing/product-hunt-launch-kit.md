@@ -2,7 +2,7 @@
 
 > Product Hunt launch kit: plan, social posts and marketing copy. Copied on Dec 15, 2026 from the working doc (https://claude.ai/artifact/UL1nHoQ44L8QS72V9bmmu1), which may be newer. Drafts only: nothing here has been posted.
 
-Dec 13, 2026 · Product Hunt launch: Tuesday, Dec 22, live 3:01 PM Bangkok (00:01 PT). The Product Hunt day ends Wednesday, Dec 23 at 2:59 PM Bangkok, which is when UML Studio goes live.
+Schedule verified Dec 16, 2026 · Product Hunt launch: Tuesday, Dec 22 at 3:01 PM Bangkok (8:01 AM UTC / 12:01 AM Pacific). The Product Hunt day ends Wednesday, Dec 23 at 2:59 PM Bangkok.
 
 Nothing here has been posted or sent. Every post below is a draft for you to edit.
 
@@ -31,7 +31,7 @@ Nothing here has been posted or sent. Every post below is a draft for you to edi
 ### Wednesday, Dec 23
 
 - **7 AM to 9 AM:** catch up on comments.
-- **3 PM:** UML Studio goes live, so post the go-anything thank-you on Thursday instead, to keep the two days apart.
+- **After 2:59 PM:** Post the go-anything thank-you when its Product Hunt day closes. UML Studio already launched on Sunday, Dec 20, so there is no Wednesday handoff.
 
 ## Social posts
 
@@ -39,9 +39,9 @@ Nothing here has been posted or sent. Every post below is a draft for you to edi
 
 Rewrites usually die in the same place: the "is the new one actually the same?" phase.
 
-Tomorrow I'm launching go-anything on Product Hunt. It records your app's real traffic and lets you port it to Go one route at a time, and a route only counts as done when it answers exactly like the original.
+On Tuesday, Dec 22, I'm launching go-anything on Product Hunt. It records your app's real traffic and lets you port it to Go one route at a time, and a route only counts as done when it answers exactly like the original.
 
-I'll share the link here tomorrow afternoon.
+I'll share the link when it goes live at 3:01 PM Bangkok time.
 
 \#golang #legacycode #opensource
 
@@ -89,7 +89,7 @@ Body: Use the Show HN first comment, then ask which stacks people would try it o
 
 Hey \[name\], I'm launching go-anything on Product Hunt today. It helps port legacy web apps to Go one route at a time, checking each route against real recorded traffic. If you've lived through a rewrite, I'd value your honest take: \[Product Hunt link\]. Thanks.
 
-### Thank-you post (Thursday, Dec 24)
+### Thank-you post (Wednesday, Dec 23 after 2:59 PM)
 
 Thank you to everyone who tried go-anything this week, on Product Hunt and elsewhere. \[What people asked for most\] is what I'm working on next.
 
