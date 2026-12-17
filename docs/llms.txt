@@ -65,6 +65,6 @@ Side effects (email, queues, outbound HTTP) are not checked.
 
 ## Links
 
-- Website: https://tahmidbintaslim.github.io/go-anything/
-- Reference: https://tahmidbintaslim.github.io/go-anything/reference.html
+- Website: https://go-anything.tahmid.space/
+- Reference: https://go-anything.tahmid.space/reference.html
 - Source: https://github.com/tahmidbintaslim/go-anything
