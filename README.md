@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://tahmidbintaslim.github.io/go-anything/">
+  <a href="https://go-anything.tahmid.space/">
     <img src="docs/icon.png" width="120" height="120" alt="go-anything">
   </a>
 </p>
@@ -7,6 +7,13 @@
 <h1 align="center">go-anything</h1>
 
 <p align="center"><b>Move a legacy HTTP app to Go one route at a time, and prove each ported route answers exactly like the original. Free and open source, runs on your machine, no account.</b></p>
+
+<p align="center">
+  <a href="https://go-anything.tahmid.space/"><strong>Website</strong></a> ·
+  <a href="https://go-anything.tahmid.space/reference.html">Reference</a> ·
+  <a href="https://www.producthunt.com/posts/go-anything">Product Hunt</a> ·
+  <a href="https://tahmid.space">More by Tahmid Rafi</a>
+</p>
 
 <p align="center">
 <a href="https://github.com/tahmidbintaslim/go-anything/releases/latest"><img src="https://img.shields.io/github/v/release/tahmidbintaslim/go-anything?style=flat&colorA=111111&colorB=00718F&label=release" alt="Latest release"></a>
@@ -59,7 +66,7 @@ No Go? Download the archive for macOS, Linux or Windows (Intel or ARM) from the
 [latest release](https://github.com/tahmidbintaslim/go-anything/releases/latest), check it against `checksums.txt`, and put `go-anything` on
 your `PATH`.
 
-**Agents:** read [llms.txt](https://tahmidbintaslim.github.io/go-anything/llms.txt) for the install steps, every command and the porting loop.
+**Agents:** read [llms.txt](https://go-anything.tahmid.space/llms.txt) for the install steps, every command and the porting loop.
 
 ## Try it
 
@@ -72,7 +79,7 @@ go-anything verify --target http://localhost:8000   # the recording must pass ag
 go-anything verify --target http://localhost:8080 --only /api/search
 ```
 
-[Website](https://tahmidbintaslim.github.io/go-anything/) · [Reference](https://tahmidbintaslim.github.io/go-anything/reference.html) ·
+[Website](https://go-anything.tahmid.space/) · [Reference](https://go-anything.tahmid.space/reference.html) ·
 [Express example and benchmark](examples/todos) · [Ruby example](examples/notes-ruby)
 
 ## Results
@@ -178,3 +185,7 @@ go-anything is licensed under MIT, without any additional terms or conditions.
 Bugs and requests in [issues](https://github.com/tahmidbintaslim/go-anything/issues). Want to help? Read [CONTRIBUTING.md](./CONTRIBUTING.md).
 Security problems go through [SECURITY.md](./SECURITY.md), and everyone follows the
 [code of conduct](./CODE_OF_CONDUCT.md).
+
+---
+
+<sub>Built by <a href="https://tahmid.space">Tahmid Rafi</a>. Other projects: <a href="https://tapas.tahmid.space">Tapas UI</a> · <a href="https://sorbet.tahmid.space">Sorbet UI</a> · <a href="https://umlstudio.tahmid.space">UML Studio</a> · <a href="https://github.com/tahmidbintaslim">all repos</a></sub>
