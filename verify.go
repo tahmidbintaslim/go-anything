@@ -12,6 +12,7 @@ import (
 	"os"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -36,7 +37,13 @@ var defaultConfig = Config{
 }
 
 func loadConfig(path string) (Config, error) {
-	cfg := defaultConfig
+	// Copy the slices: json.Unmarshal reuses a slice's backing array, so decoding
+	// into a plain copy of defaultConfig would overwrite the defaults themselves.
+	cfg := Config{
+		CompareHeaders: slices.Clone(defaultConfig.CompareHeaders),
+		IgnoreJSONKeys: slices.Clone(defaultConfig.IgnoreJSONKeys),
+		Masks:          slices.Clone(defaultConfig.Masks),
+	}
 	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return cfg, nil
