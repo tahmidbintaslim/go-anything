@@ -133,7 +133,7 @@ go install github.com/tahmidbintaslim/go-anything@latest (Go 1.24.7 or newer), o
 
 ### Links
 
-- Website: tahmidbintaslim.github.io/go-anything
+- Website: go-anything.tahmid.space
 - GitHub: github.com/tahmidbintaslim/go-anything
 - Product Hunt: add the page link once it's live
 
