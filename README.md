@@ -182,4 +182,4 @@ Security problems go through [SECURITY.md](./SECURITY.md), and everyone follows 
 
 ---
 
-<sub>Built by <a href="https://tahmid.space">Tahmid Rafi</a>. Other projects: <a href="https://tapas.tahmid.space">Tapas UI</a> · <a href="https://sorbet.tahmid.space">Sorbet UI</a> · <a href="https://uml.tahmid.space">UML Studio</a> · <a href="https://github.com/tahmidbintaslim">all repos</a></sub>
+<sub>Built by <a href="https://tahmid.space">Tahmid Rafi</a>. Other projects: <a href="https://tapas.tahmid.space">Tapas UI</a> · <a href="https://sorbet.tahmid.space">Sorbet UI</a> · <a href="https://umlstudio.tahmid.space">UML Studio</a> · <a href="https://github.com/tahmidbintaslim">all repos</a></sub>
