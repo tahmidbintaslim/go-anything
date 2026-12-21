@@ -7,12 +7,14 @@ State of go-anything on 2026-12-21: what exists, where it lives, how to run it, 
 | What | Where |
 |---|---|
 | Code | this repo, `main` branch |
-| Website | https://tahmidbintaslim.github.io/go-anything/ (GitHub Pages from `main` → `/docs`; there is no Vercel project) |
+| Website | https://tahmidbintaslim.github.io/go-anything/ (GitHub Pages from `main` → `/docs`). go-anything.tahmid.space already serves the same `docs/` from a Vercel project; the move to that domain (canonical, links, plugin.json) is open PR #12 |
 | Design system (Figma) | https://www.figma.com/design/4ohb0KGKafA8zLxF13kSQ4 |
 | Design system (code) | `DESIGN.md` (rules and rationale), `.impeccable/design.json` (tokens), CSS `:root` in `docs/index.template.html` |
 | Product brief | `PRODUCT.md` |
 | Agent docs | `docs/llms.txt`, `templates/AGENTS.md`, Claude Code plugin in `plugins/go-anything` |
 | Product Hunt draft | launch id 1348905 (unscheduled) |
+| Launch kit | open PR #10 (`marketing/product-hunt-launch-kit.md`: day plan, social drafts, replies) |
+| Architecture diagram | open PR #11 (`docs/architecture.svg` + README section) |
 
 ## Product
 
@@ -112,8 +114,9 @@ When a token changes, update `docs/index.template.html`, `DESIGN.md`, `.impeccab
 
 - Categories are set: LLM Developer Tools, AI Coding Agents, Testing and QA.
 - Gallery and GIF are uploaded.
-- The launch is **unscheduled**. The stored date (2026-12-09) is stale and must be replaced.
-- Product Hunt's own suggestion was a Tuesday or Wednesday. Avoid the Dec 22 – Jan 2 holiday window. The first good slots are **Tue Jan 12 or Wed Jan 13, 2027**.
+- The launch is **unscheduled** on Product Hunt. The stored date (2026-12-09) is stale.
+- The launch kit (PR #10) plans **Tue Dec 22, 3:01 PM Bangkok (00:01 Pacific)**. To keep that date, schedule it on Product Hunt before then.
+- The alternative is to wait out the holiday week (Dec 22 – Jan 2, lighter US/EU traffic). The next good slots are Tue Jan 12 or Wed Jan 13, 2027.
 - Suggested order:
   - Directory listings the week before.
   - Product Hunt on launch day.
@@ -145,8 +148,9 @@ Listing copy:
 
 ## Open items
 
-1. Pick the launch date, then schedule it on Product Hunt.
-2. Cut `v0.1.1` (see Releases).
-3. Submit the directory listings. Both need the owner's login.
-4. Decide on the name. `go-anything.com` and github.com/boracomet/go-anything are an unrelated project with the same name. Keep the name and differentiate, or rename before launch.
-5. Regenerate the demo video if Product Hunt needs one. The 38.8s MP4 and the screenshot and video scripts were in a temporary workspace and were never committed.
+1. Confirm the launch date (Dec 22 per the kit, or January), then schedule it on Product Hunt.
+2. Review and merge PRs #10 (launch kit), #11 (architecture diagram) and #12 (move to go-anything.tahmid.space). Merge #12 before launch so the canonical URL and links match the domain you share.
+3. Cut `v0.1.1` (see Releases).
+4. Submit the directory listings. Both need the owner's login.
+5. Decide on the name. `go-anything.com` and github.com/boracomet/go-anything are an unrelated project with the same name. Keep the name and differentiate, or rename before launch.
+6. Regenerate the demo video if Product Hunt needs one. The 38.8s MP4 and the screenshot and video scripts were in a temporary workspace and were never committed.
