@@ -1,20 +1,21 @@
 # Handover
 
-State of go-anything on 2026-12-21: what exists, where it lives, how to run it, and what is still open.
+State of go-anything on 2026-12-23 (launched on Product Hunt Dec 22): what exists, where it lives, how to run it, and what is still open.
 
 ## Where things live
 
 | What | Where |
 |---|---|
 | Code | this repo, `main` branch |
-| Website | https://tahmidbintaslim.github.io/go-anything/ (GitHub Pages from `main` → `/docs`). go-anything.tahmid.space already serves the same `docs/` from a Vercel project; the move to that domain (canonical, links, plugin.json) is open PR #12 |
+| Website | https://go-anything.tahmid.space (Vercel project `go-anything`, serves `docs/` as static files, no build step; every PR gets a preview). GitHub Pages at tahmidbintaslim.github.io/go-anything still builds from `main` → `/docs`, but the canonical URL is the tahmid.space domain |
 | Design system (Figma) | https://www.figma.com/design/4ohb0KGKafA8zLxF13kSQ4 |
 | Design system (code) | `DESIGN.md` (rules and rationale), `.impeccable/design.json` (tokens), CSS `:root` in `docs/index.template.html` |
 | Product brief | `PRODUCT.md` |
 | Agent docs | `docs/llms.txt`, `templates/AGENTS.md`, Claude Code plugin in `plugins/go-anything` |
-| Product Hunt draft | launch id 1348905 (unscheduled) |
-| Launch kit | open PR #10 (`marketing/product-hunt-launch-kit.md`: day plan, social drafts, replies) |
-| Architecture diagram | open PR #11 (`docs/architecture.svg` + README section) |
+| Product Hunt | launch id 1348905, live since Dec 22 |
+| Launch kit | `marketing/product-hunt-launch-kit.md` (day plan, social drafts, reply notes) |
+| Architecture diagram | `docs/architecture.svg`, editable source `docs/architecture.excalidraw` |
+| Maintainer guide for agents | `AGENTS.md` / `CLAUDE.md` |
 
 ## Product
 
@@ -40,7 +41,7 @@ CI (`.github/workflows/ci.yml`) runs the same steps on every push and PR.
 1. Edit `docs/index.template.html`, never `docs/index.html`.
 2. If the demo data changed, edit `docs/proof.json`.
 3. Run `python3 docs/build.py` to regenerate `docs/index.html`.
-4. Commit both files. Pages deploys on merge to `main`.
+4. Commit both files. Vercel (and Pages) deploy on merge to `main`.
 
 Other pages:
 
@@ -112,15 +113,13 @@ When a token changes, update `docs/index.template.html`, `DESIGN.md`, `.impeccab
 
 ### Product Hunt (launch 1348905)
 
-- Categories are set: LLM Developer Tools, AI Coding Agents, Testing and QA.
-- Gallery and GIF are uploaded.
-- The launch is **unscheduled** on Product Hunt. The stored date (2026-12-09) is stale.
-- The launch kit (PR #10) plans **Tue Dec 22, 3:01 PM Bangkok (00:01 Pacific)**. To keep that date, schedule it on Product Hunt before then.
-- The alternative is to wait out the holiday week (Dec 22 – Jan 2, lighter US/EU traffic). The next good slots are Tue Jan 12 or Wed Jan 13, 2027.
-- Suggested order:
-  - Directory listings the week before.
-  - Product Hunt on launch day.
-  - Show HN, X and r/golang the next day.
+- **Launched Tue Dec 22, 2026.** Categories: LLM Developer Tools, AI Coding Agents, Testing and QA.
+- Result as of Dec 23: 1 upvote, #728 for the day. Holiday-week traffic was light, and three sibling launches ran the same week (Cueframe Dec 18, UML Studio Dec 20, Sorbet UI Dec 21).
+- The listing stays up and can still be edited (`update_launch`), but every change is public.
+- What can still help:
+  - The planned Show HN, X and r/golang posts (drafts are in the launch kit).
+  - The directory listings below.
+  - A January post once people are back from the holidays.
 
 ### Directories
 
@@ -148,9 +147,11 @@ Listing copy:
 
 ## Open items
 
-1. Confirm the launch date (Dec 22 per the kit, or January), then schedule it on Product Hunt.
-2. Review and merge PRs #10 (launch kit), #11 (architecture diagram) and #12 (move to go-anything.tahmid.space). Merge #12 before launch so the canonical URL and links match the domain you share.
-3. Cut `v0.1.1` (see Releases).
-4. Submit the directory listings. Both need the owner's login.
-5. Decide on the name. `go-anything.com` and github.com/boracomet/go-anything are an unrelated project with the same name. Keep the name and differentiate, or rename before launch.
-6. Regenerate the demo video if Product Hunt needs one. The 38.8s MP4 and the screenshot and video scripts were in a temporary workspace and were never committed.
+1. Review open PRs:
+   - #14: CLI tests and keeping config defaults intact.
+   - #16: rebuilds the site from the approved v2 design. If it merges, update the token table above, `DESIGN.md`, `.impeccable/design.json` and the Figma variables to match.
+2. Cut `v0.1.1` (see Releases).
+3. Submit the directory listings. Both need the owner's login.
+4. Post the follow-ups from the launch kit (Show HN, X, r/golang). Nothing has been posted from this repo.
+5. Name overlap: go-anything.com and github.com/boracomet/go-anything are an unrelated project with the same name. Differentiate it in copy, or decide on a rename.
+6. Regenerate the demo video if needed. The 38.8s MP4 and the screenshot and video scripts were in a temporary workspace and were never committed.
