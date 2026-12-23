@@ -80,6 +80,7 @@
     border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-1); }
   .cmd > span { color: var(--ink-3); font: 400 0.875rem var(--mono); user-select: none; align-self: flex-start; padding-top: 0.35rem; }
   .cmd pre { flex: 1; min-width: 0; margin: 0; font: 400 0.875rem/1.65 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd .nb { white-space: nowrap; }
   .copy { flex: none; height: 2rem; padding: 0 0.8rem; font-size: 0.8125rem; align-self: flex-start; }
   .copy[data-done] { color: var(--ok); border-color: rgba(76,195,138,.4); }
 
@@ -214,6 +215,7 @@
   .file { margin: 0; box-shadow: none; }
   .file .win-bar { justify-content: flex-start; color: var(--ink-3); }
   .file pre { margin: 0; padding: 1.5rem 1.5rem 1.75rem; font: 400 0.875rem/1.95 var(--mono); color: var(--ink-2); white-space: pre; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+  @media (max-width: 40rem) { .file pre { padding: 1.1rem 1rem 1.25rem; font-size: 0.8125rem; line-height: 1.8; white-space: pre-wrap; } }
   .file pre:focus-visible { outline: 2px solid var(--go-ink); outline-offset: -2px; }
   .file pre .h { color: var(--ink); font-weight: 500; }
 
@@ -276,7 +278,7 @@
     <h1>Port your app to Go. <span class="soft">Ship only what matches.</span></h1>
     <p class="lede">Record your app's real traffic. Your coding agent writes the Go, one route at a time.
       <code>verify</code> passes a route only when it answers exactly like the original.</p>
-    <div class="cmd"><span aria-hidden="true">$</span><pre>go install github.com/tahmidbintaslim/go-anything@latest</pre><button type="button" class="btn copy">Copy</button></div>
+    <div class="cmd"><span aria-hidden="true">$</span><pre>go install github.com/<wbr>tahmidbintaslim/<wbr><span class="nb">go-anything@latest</span></pre><button type="button" class="btn copy">Copy</button></div>
     <div class="cta-row">
       <a class="btn solid" href="#install">Get started</a>
       <a class="btn" href="#replay">See the replay</a>
@@ -436,7 +438,7 @@
       </div>
       <div class="install">
         <div role="tabpanel" id="ip-go" aria-labelledby="i-go">
-          <div class="cmd"><span aria-hidden="true">$</span><pre>go install github.com/tahmidbintaslim/go-anything@latest</pre><button type="button" class="btn copy">Copy</button></div>
+          <div class="cmd"><span aria-hidden="true">$</span><pre>go install github.com/<wbr>tahmidbintaslim/<wbr><span class="nb">go-anything@latest</span></pre><button type="button" class="btn copy">Copy</button></div>
         </div>
         <div role="tabpanel" id="ip-bin" aria-labelledby="i-bin" hidden>
           <p>Download the archive for macOS, Linux or Windows (Intel or ARM) from the
@@ -448,7 +450,7 @@
 claude plugin install go-anything@go-anything</pre><button type="button" class="btn copy">Copy</button></div>
         </div>
         <div role="tabpanel" id="ip-codex" aria-labelledby="i-codex" hidden>
-          <div class="cmd"><span aria-hidden="true">$</span><pre>codex plugin marketplace add tahmidbintaslim/go-anything</pre><button type="button" class="btn copy">Copy</button></div>
+          <div class="cmd"><span aria-hidden="true">$</span><pre>codex plugin marketplace add tahmidbintaslim/<wbr><span class="nb">go-anything</span></pre><button type="button" class="btn copy">Copy</button></div>
         </div>
         <div role="tabpanel" id="ip-other" aria-labelledby="i-other" hidden>
           <div class="cmd"><span aria-hidden="true">$</span><pre>go-anything init --legacy http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div>
