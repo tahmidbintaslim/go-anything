@@ -8,6 +8,8 @@
   recorded status.
 - Community files: security policy, contributing guide, code of conduct, issue forms and a pull
   request template.
+- Tests for `init`, `verify`'s flags and exit error, config loading and appending recordings;
+  loading a config no longer changes the built-in defaults in the same process.
 
 ## 0.1.0
 
