@@ -6,23 +6,46 @@
 <title>go-anything privacy</title>
 <meta name="description" content="go-anything collects no data. Recordings stay on your machine.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root { --paper: #EEF2F5; --ink: #13212B; --soft: #4A5B67; --go: #00718F; }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #101B23; --ink: #E4ECF1; --soft: #9DB0BC; --go: #3CC3E8; } }
-  :root[data-theme="dark"] { --paper: #101B23; --ink: #E4ECF1; --soft: #9DB0BC; --go: #3CC3E8; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 "Familjen Grotesk", system-ui, sans-serif; }
+  :root { color-scheme: dark; --bg: #0A0B0D; --bg-1: #101216; --bg-2: #15181D; --term: #07080A; --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+    --ink: #EDEEF0; --ink-2: #A3A9B2; --ink-3: #828994; --go: #00ADD8; --go-ink: #5FD0EE;
+    --sans: "Geist", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .bar { border-bottom: 1px solid var(--line); }
+  .bar > div, footer > div { max-width: 72rem; margin: 0 auto; padding-inline: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .bar > div { min-height: 4rem; }
+  .brand { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; }
+  .brand img { width: 26px; height: 26px; }
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.75rem; padding: 0 1rem; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-1); font-size: 0.875rem; font-weight: 500; text-decoration: none; }
+  .btn svg { width: 16px; height: 16px; }
+  footer { border-top: 1px solid var(--line); font-size: 0.8125rem; color: var(--ink-2); }
+  footer > div { padding-block: 1.5rem 2rem; }
+  footer p { display: flex; align-items: center; gap: 0.6rem; margin: 0; color: inherit; }
+  footer img { width: 22px; height: 22px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+  footer a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; text-decoration: none; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.6 var(--sans); }
+  code { font-family: var(--mono); font-size: 0.875em; color: var(--ink); }
   main { max-width: 40rem; margin: 0 auto; padding: 3rem 1rem 4rem; }
   h1 { font-size: 2.25rem; letter-spacing: -0.02em; line-height: 1.1; margin: 1.5rem 0 1rem; }
   h2 { font-size: 1.25rem; margin: 2rem 0 0.5rem; }
-  p, li { color: var(--soft); }
+  p, li { color: var(--ink-2); }
   a { color: var(--ink); text-underline-offset: 0.2em; }
-  a:focus-visible { outline: 3px solid var(--go); outline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--go); outline-offset: 3px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol></svg>
+<header class="bar">
+  <div>
+    <a class="brand" href="./"><img src="icon.svg" alt="">go-anything</a>
+    <a class="btn" href="https://github.com/tahmidbintaslim/go-anything"><svg aria-hidden="true"><use href="#i-gh"/></svg>Star on GitHub</a>
+  </div>
+</header>
 <main>
-  <a href="./">go-anything</a>
   <h1>Privacy</h1>
   <p>go-anything, its command-line tool and its agent plugin collect no data about you. There is no
     telemetry, no account and no server operated by the project.</p>
@@ -45,5 +68,18 @@
     <a href="https://github.com/tahmidbintaslim/go-anything/issues">github.com/tahmidbintaslim/go-anything/issues</a>.</p>
   <p>Last updated 22 November 2026.</p>
 </main>
+<footer>
+  <div>
+    <p><img src="icon.svg" alt="">go-anything · MIT · Built by Tahmid Rafi</p>
+    <nav aria-label="Footer">
+      <a href="reference.html">Reference</a>
+      <a href="https://github.com/tahmidbintaslim/go-anything#numbers">Benchmarks</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="llms.txt">llms.txt</a>
+      <a href="https://github.com/tahmidbintaslim/go-anything/releases">Releases</a>
+      <a href="https://github.com/tahmidbintaslim/go-anything">GitHub</a>
+    </nav>
+  </div>
+</footer>
 </body>
 </html>
