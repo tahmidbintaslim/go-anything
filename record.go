@@ -120,7 +120,8 @@ type capture struct {
 }
 
 func (c *capture) WriteHeader(code int) {
-	if c.code == 0 {
+	// 1xx (e.g. 103 Early Hints) precedes the real status; 101 is final.
+	if c.code == 0 && (code >= 200 || code == http.StatusSwitchingProtocols) {
 		c.code = code
 	}
 	c.ResponseWriter.WriteHeader(code)

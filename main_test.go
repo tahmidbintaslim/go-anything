@@ -304,3 +304,30 @@ func TestRecorderAddsNoContentType(t *testing.T) {
 		t.Fatalf("proxy added Content-Type %q", ct)
 	}
 }
+
+// A 103 Early Hints before the real response must not become the recorded status.
+func TestRecordIgnoresInformationalStatus(t *testing.T) {
+	legacy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Link", "</app.css>; rel=preload")
+		w.WriteHeader(http.StatusEarlyHints)
+		w.WriteHeader(http.StatusCreated)
+		w.Write([]byte("made"))
+	}))
+	defer legacy.Close()
+	u, _ := url.Parse(legacy.URL)
+	dir := t.TempDir()
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	defer rec.Close()
+	resp, err := http.Get(rec.URL + "/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	fixtures, err := loadFixtures(dir)
+	if err != nil || len(fixtures) != 1 {
+		t.Fatalf("fixtures: %v, %d", err, len(fixtures))
+	}
+	if got := fixtures[0].Expected.Status; got != http.StatusCreated {
+		t.Fatalf("recorded status %d, want 201", got)
+	}
+}

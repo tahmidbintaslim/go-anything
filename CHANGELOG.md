@@ -4,6 +4,8 @@
 
 - Website: only the selected install method shows; tables fit phone screens; accent colours pass
   4.5:1 contrast.
+- `record`: a `103 Early Hints` (or other 1xx) before the real response no longer becomes the
+  recorded status.
 - Community files: security policy, contributing guide, code of conduct, issue forms and a pull
   request template.
 
