@@ -230,6 +230,7 @@
   .strip > a { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 500; font-size: 0.9375rem; text-decoration: none; white-space: nowrap; flex: 1 1 auto; justify-content: flex-end; }
   .strip > a:hover { text-decoration: underline; }
   .strip > a svg { width: 14px; height: 14px; }
+  .strips .fine { margin: 0; }
 
   /* Close and install */
   .close { text-align: center; }
@@ -423,6 +424,7 @@
       <ul><li>Go port · 57,432 req/s</li><li>One Express process · 7,061 req/s</li><li>8.1x</li></ul>
       <a href="https://github.com/tahmidbintaslim/go-anything/tree/main/examples/todos">How it was measured<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
+    <p class="fine">Measured on the same 4-CPU machine with data kept in memory. An app that waits on a database will see a smaller gap.</p>
   </section>
 
   <section id="install" class="close band">
