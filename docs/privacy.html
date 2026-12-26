@@ -47,8 +47,9 @@
 </header>
 <main>
   <h1>Privacy</h1>
-  <p>go-anything, its command-line tool and its agent plugin collect no data about you. There is no
-    telemetry, no account and no server operated by the project.</p>
+  <p>The go-anything command-line tool and its agent plugin collect no data about you. There is no
+    telemetry, no account and no server operated by the project. This website asks before it uses
+    analytics.</p>
   <h2>What stays on your machine</h2>
   <ul>
     <li><code>go-anything record</code> runs a proxy on 127.0.0.1:9000 and saves the requests and
@@ -61,12 +62,19 @@
   </ul>
   <h2>What touches the network</h2>
   <p>Installing with <code>go install</code> downloads the tool from the Go module proxy, which is
-    run by Google under its own privacy policy. This website is hosted on GitHub Pages, which logs
-    visits under GitHub's privacy statement. Neither sends data to this project.</p>
+    run by Google under its own privacy policy. This website is hosted on Vercel, which logs
+    visits under Vercel's privacy policy. Neither sends data to this project.</p>
+  <h2 id="analytics">Website analytics</h2>
+  <p>If you choose Allow on the question this website shows, Microsoft Clarity records how you use
+    these pages: clicks, scrolls, the pages you open, and your browser and device type. It sets
+    cookies to do so and Microsoft processes the data under its own privacy statement. If you choose
+    No thanks, or do not answer, Clarity is never loaded. Your choice is kept in this browser.
+    The command-line tool and the plugin are never covered by this.</p>
+  <p><button type="button" id="analytics-choice" class="btn" style="color:inherit;cursor:pointer">Change analytics choice</button></p>
   <h2>Contact</h2>
   <p>Questions or concerns: open an issue at
     <a href="https://github.com/tahmidbintaslim/go-anything/issues">github.com/tahmidbintaslim/go-anything/issues</a>.</p>
-  <p>Last updated 22 November 2026.</p>
+  <p>Last updated 26 December 2026.</p>
 </main>
 <footer>
   <div>
@@ -81,5 +89,6 @@
     </nav>
   </div>
 </footer>
+<script defer src="clarity.js"></script>
 </body>
 </html>
