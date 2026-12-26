@@ -363,12 +363,12 @@
       <h2>Strict where a client would notice. <span class="soft">Relaxed where it wouldn't.</span></h2>
       <p class="intro">Every recorded request is replayed against the Go port and compared field by field.</p>
       <dl class="spec">
-        <div><dt><small>Status</small>Status and redirects</dt><dd>Status, Content-Type and redirects. A redirect to the app's own absolute URL matches a relative one.</dd></div>
-        <div><dt><small>JSON</small>JSON by structure</dt><dd>Key order and whitespace don't matter. Numbers compare by exact value.</dd></div>
-        <div><dt><small>Bytes</small>Bytes for everything else</dt><dd>Text and binary bodies compare byte for byte, showing the first difference.</dd></div>
-        <div><dt><small>Order</small>Writes in order</dt><dd>A POST then a GET checks real state, in the order it was recorded.</dd></div>
-        <div><dt><small>Secrets</small>Secrets stay secret</dt><dd>REDACTED matches any value, so tokens never land in fixtures.</dd></div>
-        <div><dt><small>Exit code</small>One run, every failure</dt><dd>Every mismatch in one pass, and exit code 1 if any.</dd></div>
+        <div><small>Status</small><dt>Status and redirects</dt><dd>Status, Content-Type and redirects. A redirect to the app's own absolute URL matches a relative one.</dd></div>
+        <div><small>JSON</small><dt>JSON by structure</dt><dd>Key order and whitespace don't matter. Numbers compare by exact value.</dd></div>
+        <div><small>Bytes</small><dt>Bytes for everything else</dt><dd>Text and binary bodies compare byte for byte, showing the first difference.</dd></div>
+        <div><small>Order</small><dt>Writes in order</dt><dd>A POST then a GET checks real state, in the order it was recorded.</dd></div>
+        <div><small>Secrets</small><dt>Secrets stay secret</dt><dd>REDACTED matches any value, so tokens never land in fixtures.</dd></div>
+        <div><small>Exit code</small><dt>One run, every failure</dt><dd>Every mismatch in one pass, and exit code 1 if any.</dd></div>
       </dl>
       <p class="wont"><b>It won't:</b>prove traffic you never recorded, reset your database, or check emails, queues and other side effects.</p>
 
@@ -637,5 +637,6 @@ if (!reduce && 'IntersectionObserver' in window) {
   });
 }
 </script>
+<script defer src="clarity.js"></script>
 </body>
 </html>
