@@ -11,6 +11,10 @@ import (
 	"time"
 )
 
+// servedBy tells go-anything verify, and you in curl -i, whether Go or the legacy app
+// answered. Remove it once every route is ported.
+const servedBy = "X-Go-Anything"
+
 func main() {
 	legacy, err := url.Parse(getenv("LEGACY_URL", "{{LEGACY_URL}}"))
 	if err != nil {
@@ -19,15 +23,25 @@ func main() {
 	mux := http.NewServeMux()
 	registerRoutes(mux)
 	proxy := httputil.NewSingleHostReverseProxy(legacy)
+	proxy.ModifyResponse = func(resp *http.Response) error {
+		resp.Header.Set(servedBy, "legacy")
+		return nil
+	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { // not ported yet
 		// Without this, Go adds a sniffed Content-Type when the legacy app sends none.
 		w.Header()["Content-Type"] = nil
+		w.Header().Del(servedBy)
 		proxy.ServeHTTP(w, r)
+	})
+
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set(servedBy, "go")
+		mux.ServeHTTP(w, r)
 	})
 
 	addr := getenv("ADDR", ":8080")
 	log.Printf("listening on %s, legacy app at %s", addr, legacy)
-	srv := &http.Server{Addr: addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: addr, Handler: handler, ReadHeaderTimeout: 10 * time.Second}
 	log.Fatal(srv.ListenAndServe())
 }
 

@@ -4,7 +4,7 @@ description: Port a legacy HTTP server (Node/Express, PHP, Python, Ruby or any s
 license: MIT
 compatibility: Installing the go-anything CLI with go install requires Go 1.24.7+; use a current, patched Go release. The workflow needs a running copy of the legacy app.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   homepage: https://github.com/tahmidbintaslim/go-anything
 ---
 
@@ -26,7 +26,7 @@ route is done only when `go-anything verify` exits 0.
 ## Setup (once per project)
 
 1. Check the CLI: `go-anything -h`. If it is missing, ask the user, then run
-   `go install github.com/tahmidbintaslim/go-anything@v0.1.0` (binary lands in `$(go env GOPATH)/bin`).
+   `go install github.com/tahmidbintaslim/go-anything@v0.2.0` (binary lands in `$(go env GOPATH)/bin`).
 2. Ask the user for the legacy app's URL (for example `http://localhost:8000`) and confirm it is running.
 3. In an empty directory for the Go app: `go-anything init --legacy <legacy URL>`.
    This writes `main.go`, `routes.go`, `AGENTS.md`/`CLAUDE.md` and `.go-anything/config.json`,
@@ -44,7 +44,8 @@ route is done only when `go-anything verify` exits 0.
 2. Register it in `routes.go` with its method (`mux.HandleFunc("GET /api/todos/{id}", ...)`),
    handler in its own file. Use `GET /{$}` for the root so other paths still reach legacy.
 3. `go build -o app . && ./app &` (front door on :8080; the legacy app must be running).
-4. `go-anything verify --target http://localhost:8080 --only /that/route`.
+4. `go-anything verify --target http://localhost:8080 --only /that/route --ported`
+   (`--ported` fails if the legacy app, not Go, answered).
 5. Start the next route only after exit 0, then run `verify` without `--only` for regressions.
 
 ## Rules
@@ -52,8 +53,9 @@ route is done only when `go-anything verify` exits 0.
 - Never edit fixtures to make verify pass.
 - Writes (POST/PUT/DELETE) replay in recorded order: reset the legacy app's data to its
   record-time state before each verify run, or failures will be about state, not code.
-- Auth: `-H "Authorization: Bearer <test token>"`; redacted login fields:
-  `--secret password=<test password>`. Ask the user for test credentials; never guess.
+- Auth: verify replays the recorded login and carries its cookies and tokens; give it the
+  password with `--secret password=<test password>`. A token no response returned needs
+  `-H "Authorization: Bearer <test token>"`. Ask the user for test credentials; never guess.
 - A port that needs data the legacy app holds must read the same database.
 - Standard library first.
 

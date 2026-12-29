@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- `demo`: see the whole loop on a built-in app with one command, no setup.
+- `verify` signs in like a browser: cookies, CSRF tokens and access tokens from the replayed login are
+  carried to later requests, so Django, Laravel, Rails and similar apps replay without hand-made headers.
+- `verify` prints one line per route, every JSON difference instead of the first, and
+  `N of M routes answered by Go`. `--ported` fails when the legacy app answered instead of Go.
+- `record` prints each request as it is saved and a summary at the end; `--skip` leaves out paths such
+  as assets. Redirects, cookies and `Origin` headers keep the browser inside the recording proxy.
+- Password confirmations, CSRF tokens and multipart form fields are redacted too.
+- `init`'s front door marks each response `X-Go-Anything: go` or `legacy`.
+- `version`, and `help` exits 0.
+- Website: new home page with a live route board, the loop step by step, a comparison with Keploy,
+  Diffy and GoReplay, and setup commands to copy.
 - Website: only the selected install method shows; tables fit phone screens; accent colours pass
   4.5:1 contrast.
 - `record`: a `103 Early Hints` (or other 1xx) before the real response no longer becomes the

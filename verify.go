@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"math/big"
 	"net/http"
 	"os"
@@ -65,11 +66,13 @@ func verify(args []string, out io.Writer) error {
 	only := fs.String("only", "", "replay only this route: /api/todos matches /api/todos and /api/todos/1, / matches only the root")
 	extra := http.Header{}
 	fs.Var(headerFlag(extra), "H", `request header added to every replay, e.g. -H "Authorization: Bearer test" (repeatable)`)
+	ported := fs.Bool("ported", false, "also fail if the legacy app, not Go, answered any replayed request")
 	secrets := secretFlag{}
 	fs.Var(secrets, "secret", `value for a REDACTED request body field, e.g. --secret password=test-pass (repeatable)`)
 	fs.Parse(args)
 
-	if _, err := parseTarget(*target); err != nil {
+	u, err := parseTarget(*target)
+	if err != nil {
 		return err
 	}
 	cfg, err := loadConfig(*cfgPath)
@@ -81,38 +84,75 @@ func verify(args []string, out io.Writer) error {
 		return err
 	}
 	if *only != "" {
-		kept := fixtures[:0]
-		for _, f := range fixtures {
-			if matchRoute(f.Path, *only) {
-				kept = append(kept, f)
-			}
-		}
-		fixtures = kept
+		fixtures = selectRoute(fixtures, *only)
 	}
 	if len(fixtures) == 0 {
-		return fmt.Errorf("no fixtures in %s matching %q (run go-anything record first)", *dir, *only)
+		if *only != "" {
+			return fmt.Errorf("no fixtures in %s matching %q; --only takes a path such as /api/todos", *dir, *only)
+		}
+		return fmt.Errorf("no fixtures in %s (run go-anything record first)", *dir)
 	}
-	for i, f := range fixtures {
-		fixtures[i].Body = fillSecrets(f.Body, f.Headers.Get("Content-Type"), secrets)
+	if err := reachable(u); err != nil {
+		return err
 	}
-	failed, err := runVerify(strings.TrimRight(*target, "/"), fixtures, cfg, extra, out)
+	res, err := runVerify(strings.TrimRight(*target, "/"), fixtures, cfg, extra, secrets, out)
 	if err != nil {
 		return err
 	}
-	if failed > 0 {
+	if *ported {
+		switch {
+		case res.legacy > 0:
+			fmt.Fprintf(out, "FAIL --ported: %d fixtures were answered by the legacy app, not by Go\n", res.legacy)
+			return errParity
+		case res.goServed == 0:
+			return fmt.Errorf("--ported needs a front door that says who answered (the X-Go-Anything header in main.go, written by init since v0.2.0)")
+		}
+	}
+	if res.failed > 0 {
 		return errParity
 	}
 	return nil
 }
 
+// selectRoute keeps the fixtures of one route. Earlier requests that sign in are kept
+// too, marked setup: replayed for their cookies and tokens but not compared.
+func selectRoute(all []Fixture, route string) []Fixture {
+	last, needsLogin := -1, false
+	for i, f := range all {
+		if matchRoute(f.Path, route) {
+			last = i
+			needsLogin = needsLogin || f.Headers.Get("Cookie") != "" || f.Headers.Get("Authorization") != ""
+		}
+	}
+	var kept []Fixture
+	for _, f := range all[:last+1] {
+		if !matchRoute(f.Path, route) {
+			if !needsLogin || !signsIn(f) {
+				continue
+			}
+			f.setup = true
+		}
+		kept = append(kept, f)
+	}
+	return kept
+}
+
+// result counts compared fixtures. goServed and legacy stay 0 when the target does not
+// say who answered, as when it is the legacy app itself.
+type result struct{ failed, goServed, legacy int }
+
+// servedBy is the header the generated front door sets to "go" or "legacy".
+const servedBy = "X-Go-Anything"
+
 // runVerify replays fixtures in recorded order and reports every mismatch, not just
 // the first, so an agent sees the whole picture in one run.
-func runVerify(target string, fixtures []Fixture, cfg Config, extra http.Header, out io.Writer) (int, error) {
+func runVerify(target string, fixtures []Fixture, cfg Config, extra http.Header, secrets secretFlag, out io.Writer) (result, error) {
+	var res result
 	masks := make([]*regexp.Regexp, 0, len(cfg.Masks))
 	for _, m := range cfg.Masks {
 		re, err := regexp.Compile(m)
 		if err != nil {
-			return 0, fmt.Errorf("mask %q: %w", m, err)
+			return res, fmt.Errorf("mask %q: %w", m, err)
 		}
 		masks = append(masks, re)
 	}
@@ -122,27 +162,107 @@ func runVerify(target string, fixtures []Fixture, cfg Config, extra http.Header,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
 
-	failed := 0
+	type route struct {
+		name          string
+		passed, total int
+		by            map[string]bool
+	}
+	var routes []*route
+	byName := map[string]*route{}
+	hints := map[string]bool{}
+	setup := 0
+	sess := newSession(secrets)
 	for _, f := range fixtures {
-		got, err := replay(client, target, f, extra)
+		f.Body = sess.fill(f.Body, f.Headers.Get("Content-Type"))
+		got, err := replay(client, target, f, extra, sess)
+		if err == nil {
+			sess.learn(got)
+		}
+		if f.setup {
+			setup++
+			continue
+		}
+		name := fmt.Sprintf("%-6s %s", f.Method, routeName(f.Path))
+		r := byName[name]
+		if r == nil {
+			r = &route{name: name, by: map[string]bool{}}
+			byName[name] = r
+			routes = append(routes, r)
+		}
+		r.total++
+		switch by := got.Headers.Get(servedBy); by {
+		case "go":
+			res.goServed++
+			r.by["Go"] = true
+		case "legacy":
+			res.legacy++
+			r.by["legacy"] = true
+		}
 		var diff string
 		if err != nil {
 			diff = "request failed: " + err.Error()
 		} else {
 			diff = compare(f.Expected, got, cfg, masks)
 		}
-		if diff != "" {
-			failed++
-			fmt.Fprintf(out, "FAIL %s %s\n  %s\n", f.Method, f.Path, strings.ReplaceAll(diff, "\n", "\n  "))
+		if diff == "" {
+			r.passed++
+			continue
 		}
+		res.failed++
+		fmt.Fprintf(out, "%s %s %s  (%s)\n  %s\n", paint(red, "FAIL"), f.Method, f.Path, f.ID, strings.ReplaceAll(diff, "\n", "\n  "))
+		if f.Headers.Get("Authorization") == redacted && extra.Get("Authorization") == "" && len(sess.tokens) == 0 {
+			hints[`some requests were recorded with an Authorization header, which is REDACTED. Pass a test one: -H "Authorization: Bearer <token>"`] = true
+		}
+		rewriteFields(f.Body, f.Headers.Get("Content-Type"), func(k string, v any) (any, bool) {
+			if v == redacted {
+				hints[fmt.Sprintf("the recorded %q is REDACTED. Pass a test value: --secret %s=<value>", k, k)] = true
+			}
+			return nil, false
+		})
 	}
-	fmt.Fprintf(out, "%d/%d fixtures matched\n", len(fixtures)-failed, len(fixtures))
-	return failed, nil
+
+	if res.failed > 0 {
+		fmt.Fprintln(out)
+	}
+	width, goRoutes := 0, 0
+	for _, r := range routes {
+		width = max(width, len(r.name))
+	}
+	for _, r := range routes {
+		mark := paint(green, "ok  ")
+		if r.passed < r.total {
+			mark = paint(red, "FAIL")
+		}
+		by := ""
+		switch {
+		case r.by["Go"] && r.by["legacy"]:
+			by = paint(amber, "Go + legacy")
+		case r.by["Go"]:
+			by = paint(cyan, "Go")
+			goRoutes++
+		case r.by["legacy"]:
+			by = paint(amber, "legacy")
+		}
+		fmt.Fprintln(out, strings.TrimRight(fmt.Sprintf("%s  %-*s  %3d/%-3d  %s", mark, width, r.name, r.passed, r.total, by), " "))
+	}
+	fmt.Fprintln(out)
+	if setup > 0 {
+		fmt.Fprintf(out, "also replayed %d earlier requests to sign in, not compared\n", setup)
+	}
+	total := len(fixtures) - setup
+	fmt.Fprintf(out, "%d/%d fixtures matched\n", total-res.failed, total)
+	if res.goServed+res.legacy > 0 {
+		fmt.Fprintf(out, "%d of %d routes answered by Go\n", goRoutes, len(routes))
+	}
+	for _, h := range slices.Sorted(maps.Keys(hints)) {
+		fmt.Fprintln(out, "hint:", h)
+	}
+	return res, nil
 }
 
 var skipReqHeaders = map[string]bool{"Host": true, "Content-Length": true, "Connection": true, "Accept-Encoding": true}
 
-func replay(c *http.Client, target string, f Fixture, extra http.Header) (Response, error) {
+func replay(c *http.Client, target string, f Fixture, extra http.Header, sess *session) (Response, error) {
 	req, err := http.NewRequest(f.Method, target+f.Path, bytes.NewReader(f.Body))
 	if err != nil {
 		return Response{}, err
@@ -152,6 +272,7 @@ func replay(c *http.Client, target string, f Fixture, extra http.Header) (Respon
 			req.Header[k] = vs
 		}
 	}
+	sess.apply(req, f.Headers)
 	for k, vs := range extra {
 		req.Header[k] = vs
 	}
@@ -206,17 +327,6 @@ func (s secretFlag) Set(v string) error {
 	return nil
 }
 
-// fillSecrets puts test values back into fields record blanked, so login routes replay.
-func fillSecrets(body []byte, contentType string, secrets secretFlag) []byte {
-	if len(secrets) == 0 || !bytes.Contains(body, []byte(redacted)) {
-		return body
-	}
-	return rewriteFields(body, contentType, func(k string, v any) (any, bool) {
-		val, ok := secrets[k]
-		return val, ok && v == redacted
-	})
-}
-
 func compare(want, got Response, cfg Config, masks []*regexp.Regexp) string {
 	var diffs []string
 	if want.Status != got.Status {
@@ -235,11 +345,15 @@ func compare(want, got Response, cfg Config, masks []*regexp.Regexp) string {
 	return strings.Join(diffs, "\n")
 }
 
+// maxDiffs keeps one badly broken list from burying every other failure.
+const maxDiffs = 10
+
 func compareBodies(want, got []byte, ignore []string, masks []*regexp.Regexp) string {
 	for _, re := range masks {
 		want = re.ReplaceAll(want, []byte("<masked>"))
 		got = re.ReplaceAll(got, []byte("<masked>"))
 	}
+	want, got = maskCSRF(want), maskCSRF(got)
 	wj, werr := decodeJSON(want)
 	gj, gerr := decodeJSON(got)
 	if werr == nil && gerr == nil {
@@ -247,7 +361,11 @@ func compareBodies(want, got []byte, ignore []string, masks []*regexp.Regexp) st
 		for _, k := range ignore {
 			drop[k] = true
 		}
-		return jsonDiff("body", strip(wj, drop), strip(gj, drop))
+		diffs := jsonDiff("body", strip(wj, drop), strip(gj, drop))
+		if extra := len(diffs) - maxDiffs; extra > 0 {
+			diffs = append(diffs[:maxDiffs], fmt.Sprintf("… and %d more differences", extra))
+		}
+		return strings.Join(diffs, "\n")
 	}
 	if bytes.Equal(want, got) {
 		return ""
@@ -285,12 +403,12 @@ func strip(v any, drop map[string]bool) any {
 	return v
 }
 
-// jsonDiff returns the first difference as "path: expected X, got Y", or "".
-func jsonDiff(path string, want, got any) string {
+// jsonDiff returns every difference as "path: expected X, got Y".
+func jsonDiff(path string, want, got any) []string {
 	switch w := want.(type) {
 	case string:
 		if w == redacted {
-			return "" // record blanked this secret; any value matches
+			return nil // record blanked this secret; any value matches
 		}
 	case json.Number:
 		// Exact rational compare: 1 == 1.0, and 9007199254740993 != 9007199254740992.
@@ -298,7 +416,7 @@ func jsonDiff(path string, want, got any) string {
 			wr, ok1 := new(big.Rat).SetString(w.String())
 			gr, ok2 := new(big.Rat).SetString(g.String())
 			if ok1 && ok2 && wr.Cmp(gr) == 0 {
-				return ""
+				return nil
 			}
 		}
 	case map[string]any:
@@ -316,39 +434,38 @@ func jsonDiff(path string, want, got any) string {
 			}
 		}
 		sort.Strings(keys)
+		var diffs []string
 		for _, k := range keys {
 			wv, inW := w[k]
 			gv, inG := g[k]
-			if !inG {
-				return fmt.Sprintf("%s.%s: missing (expected %s)", path, k, jsonText(wv))
-			}
-			if !inW {
-				return fmt.Sprintf("%s.%s: unexpected (got %s)", path, k, jsonText(gv))
-			}
-			if d := jsonDiff(path+"."+k, wv, gv); d != "" {
-				return d
+			switch {
+			case !inG:
+				diffs = append(diffs, fmt.Sprintf("%s.%s: missing (expected %s)", path, k, jsonText(wv)))
+			case !inW:
+				diffs = append(diffs, fmt.Sprintf("%s.%s: unexpected (got %s)", path, k, jsonText(gv)))
+			default:
+				diffs = append(diffs, jsonDiff(path+"."+k, wv, gv)...)
 			}
 		}
-		return ""
+		return diffs
 	case []any:
 		g, ok := got.([]any)
 		if !ok {
 			break
 		}
 		if len(w) != len(g) {
-			return fmt.Sprintf("%s: expected %d items, got %d", path, len(w), len(g))
+			return []string{fmt.Sprintf("%s: expected %d items, got %d", path, len(w), len(g))}
 		}
+		var diffs []string
 		for i := range w {
-			if d := jsonDiff(fmt.Sprintf("%s[%d]", path, i), w[i], g[i]); d != "" {
-				return d
-			}
+			diffs = append(diffs, jsonDiff(fmt.Sprintf("%s[%d]", path, i), w[i], g[i])...)
 		}
-		return ""
+		return diffs
 	}
 	if !reflect.DeepEqual(want, got) {
-		return fmt.Sprintf("%s: expected %s, got %s", path, jsonText(want), jsonText(got))
+		return []string{fmt.Sprintf("%s: expected %s, got %s", path, jsonText(want), jsonText(got))}
 	}
-	return ""
+	return nil
 }
 
 func jsonText(v any) string {

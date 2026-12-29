@@ -44,9 +44,10 @@ first = proof[0]
 want, got = first["want"], first["go"]["fixed"]
 # The static copy draws no mismatch, request body or redirect, so the first recording must have none.
 assert masked(pretty(want), "") == masked(pretty(got), "")
+assert first["line"] == "GET /api/todos/1"
 assert not first["reqBody"] and not want["location"] and not got["location"]
 verdict = (f'<span class="dim">$ go-anything verify --target http://localhost:8080</span>\n'
-           f'<span class="ok">PASS {esc(first["line"])}</span>\n'
+           f'<span class="ok">ok</span>    GET    /api/todos/{{id}}    Go\n\n'
            f'<span class="dim">whole recording: 14/14 fixtures matched, exit 0</span>')
 for slot, value in [("__REQLINE__", esc(first["line"])), ("__WANT__", block(want)),
                     ("__GOT__", block(got)), ("__VERDICT__", verdict)]:

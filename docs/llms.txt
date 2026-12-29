@@ -18,6 +18,9 @@ replays the recording to check each route.
   `claude plugin install go-anything@go-anything`
 - Codex skill: `codex plugin marketplace add tahmidbintaslim/go-anything`
 
+- See it work first, no setup: `go run github.com/tahmidbintaslim/go-anything@latest demo`
+- `go install` puts the binary in `$(go env GOPATH)/bin`; add that to PATH if the shell can't find it.
+
 ## The porting loop
 
 1. Start the legacy app (say on :8000).
@@ -30,17 +33,20 @@ replays the recording to check each route.
 5. Port ONE route: register it in `routes.go` with its method, e.g.
    `mux.HandleFunc("GET /api/todos/{id}", getTodo)`. Build and run on :8080.
 6. Reset the legacy database to its recorded state, then
-   `go-anything verify --target http://localhost:8080 --only /api/todos`.
+   `go-anything verify --target http://localhost:8080 --only /api/todos --ported`.
+   `--ported` also fails when the legacy app, not Go, answered.
 7. Move to the next route only when verify exits 0. Never edit fixtures to make a port pass.
 
 ## Commands
 
+- `demo`: record, catch a wrong port and pass a right one on a built-in app. `version`: print the version.
 - `init --legacy URL [--module app] [--out .]`: scaffold the Go front door. Never overwrites files.
   The server listens on ADDR (default :8080) and proxies to LEGACY_URL (default: --legacy).
-- `record --target URL [--listen 127.0.0.1:9000] [--dir .go-anything/fixtures] [--keep-secrets]`:
+- `record --target URL [--listen 127.0.0.1:9000] [--dir .go-anything/fixtures] [--skip REGEX] [--keep-secrets]`:
   proxy and save every request/response pair as `NNNNNN-METHOD-path.json`, numbered in completion order.
-- `verify [--target http://localhost:8080] [--dir ...] [--config .go-anything/config.json] [--only /route] [-H "Name: value"]... [--secret field=value]...`:
-  replay fixtures in order, list every mismatch with its field path, exit 1 on any.
+- `verify [--target http://localhost:8080] [--dir ...] [--config .go-anything/config.json] [--only /route] [--ported] [-H "Name: value"]... [--secret field=value]...`:
+  replay fixtures in order, list every mismatch with its field path, then one line per route and
+  how many routes Go answers. Exit 1 on any mismatch.
 
 ## What verify compares
 
@@ -54,8 +60,9 @@ replays the recording to check each route.
 ## Secrets
 
 `record` replaces Authorization, Cookie, Set-Cookie, X-Api-Key and similar headers, and password,
-token, access_token, api_key, secret and similar JSON/form fields with `REDACTED`. Give verify test
-values with `--secret password=test-pass` and `-H "Authorization: Bearer test"`. Fixtures are written
+token, access_token, api_key, secret and similar JSON/form fields with `REDACTED`. Give verify the
+test password with `--secret password=test-pass`: it replays the login and carries the new cookies, CSRF
+token and access token to later requests. A token no response returned needs `-H "Authorization: Bearer test"`. Fixtures are written
 0600 and may still contain personal data; review before committing.
 
 ## Limits

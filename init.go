@@ -65,7 +65,7 @@ func initCmd(args []string) error {
 	}
 	fmt.Printf(`Created a Go front door in %s
 Next:
-  1. go-anything record --target %s     then send real traffic to :9000
+  1. go-anything record --target %s     then use your app at http://127.0.0.1:9000
   2. go-anything verify --target %s     the recording must pass against the legacy app itself
   3. ask your agent to port one route; CLAUDE.md / AGENTS.md hold the loop
 `, *out, *legacy, *legacy)
