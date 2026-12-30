@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - `demo`: see the whole loop on a built-in app with one command, no setup.
 - `verify` signs in like a browser: cookies, CSRF tokens and access tokens from the replayed login are

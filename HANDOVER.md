@@ -64,11 +64,11 @@ The last QA pass covered 1440, 1024, 768 and 375px widths:
 
 `.github/workflows/release.yml` runs on a `v*` tag, or manually with a version input. It tests and runs govulncheck, then publishes archives and `checksums.txt`.
 
-- **`v0.2.0` is ready to cut.** The website and README use `demo`, which `@latest` only has after the tag.
-- Move the `## Unreleased` entries in `CHANGELOG.md` under `## 0.2.0`, then tag. Notes are in `.github/release-notes/v0.2.0.md`:
+- Latest release: `v0.2.0`. The website and README use `demo`, which `v0.1.0` does not have.
+- For the next one, move the `## Unreleased` entries in `CHANGELOG.md` under the new version, write `.github/release-notes/<tag>.md`, then tag:
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag <tag> && git push origin <tag>
 ```
 
 ## Design system
