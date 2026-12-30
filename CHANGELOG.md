@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- New example: json-server 0.17.4 ported to Go, 174 of 174 recorded requests answered the same, with
+  before and after measurements.
+- Website: new home page built around that result, buttons that open Claude Code, Claude Desktop,
+  Codex or Cursor with the setup request typed in, a separate install page, and Rust Anything in the comparison.
+- Docs: the Codex setup was missing its second command, `codex plugin add go-anything@go-anything`.
+
 ## 0.2.0
 
 - `demo`: see the whole loop on a built-in app with one command, no setup.

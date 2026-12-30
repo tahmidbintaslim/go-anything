@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-delegated: static HTML/CSS with no framework, built by `docs/build.py` and hosted on GitHub Pages. It already works, adds no dependencies, and keeps the live replay demo fed from `docs/proof.json`.
+delegated: static HTML/CSS with no framework, no build step, served by Vercel from `docs/`.
 
 ## Users
 
@@ -66,7 +66,7 @@ A different, more mature project shares the name: go-anything.com, github.com/bo
   - Claude Code headless: 3 routes ported
   - Ruby: 14/14 ported
 - Benchmark (`examples/todos/bench.sh`, 4-CPU machine): Go served 57,432 req/s against 7,061 for one Express process and 19,978 for a cluster of 4. p99 latency was 4.8 ms against 19.6 ms. Idle memory was 8 MB against 55 MB. Startup was 11 ms against 113 ms. The caveat is that data is held in memory, so a database-bound app sees a smaller gap.
-- `docs/proof.json`: real recorded requests plus the responses of a correct and a deliberately buggy Go port.
+- json-server 0.17.4, a real npm package, ported to Go (`examples/json-server`): 174/174 recorded requests answered the same across 48 routes; reads 57,237 req/s against 6,353, memory after load 17 MB against 182 MB, saves nearly equal.
 - `docs/demo.gif`.
 - No testimonials, users, customers, stars or press exist. Do not fabricate any.
 

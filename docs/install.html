@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install go-anything</title>
+<meta name="description" content="Add go-anything to Claude Code, Claude Desktop, Codex or Cursor in one click, or install the command line tool on macOS, Linux or Windows.">
+<meta name="theme-color" content="#0A0B0D">
+<meta property="og:title" content="Install go-anything">
+<meta property="og:description" content="Add go-anything to Claude Code, Claude Desktop, Codex or Cursor in one click, or install the command line tool on macOS, Linux or Windows.">
+<meta property="og:image" content="https://go-anything.tahmid.space/og.png">
+<meta property="og:url" content="https://go-anything.tahmid.space/install.html">
+<link rel="canonical" href="https://go-anything.tahmid.space/install.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0A0B0D; --bg-1: #101216; --bg-2: #15181D; --term: #07080A; --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+    --ink: #EDEEF0; --ink-2: #A3A9B2; --ink-3: #828994;
+    --go: #00ADD8; --go-ink: #5FD0EE; --legacy: #E3A63E; --ok: #4CC38A; --bad: #F2705E;
+    --sans: "Geist", ui-sans-serif, system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --r: 12px; --out: cubic-bezier(.23,1,.32,1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; scrollbar-color: #2A2E35 var(--bg); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  html, body { overflow-x: clip; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1.0625rem/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-underline-offset: 0.22em; text-decoration-color: var(--line-2); }
+  a:hover { text-decoration-color: currentColor; }
+  :focus-visible { outline: 2px solid var(--go); outline-offset: 3px; border-radius: 6px; }
+  [hidden] { display: none !important; } /* panels set display, which would beat the attribute */
+  ::selection { background: rgba(0,173,216,.35); color: #fff; }
+  code { font-family: var(--mono); font-size: 0.875em; color: var(--ink); }
+  p code { white-space: nowrap; }
+  .wrap { max-width: 77rem; margin: 0 auto; padding: 0 1rem; }
+  @media (min-width: 40rem) { .wrap { padding: 0 2rem; } }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Top bar */
+  .bar { position: sticky; top: 0; z-index: 20; background: rgba(10,11,13,.78); -webkit-backdrop-filter: saturate(140%) blur(10px); backdrop-filter: saturate(140%) blur(10px);
+    border-bottom: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 4rem; gap: 1rem; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; }
+  .brand svg { width: 28px; height: 28px; }
+  .bar nav { display: flex; align-items: center; gap: 2rem; font-size: 0.9375rem; }
+  .bar nav a { display: inline-block; padding-block: 0.4rem; color: var(--ink-2); text-decoration: none; transition: color .15s; }
+  .bar nav a:hover { color: var(--ink); }
+  .bar .acts { display: flex; gap: 0.5rem; }
+  @media (max-width: 60rem) { .bar nav { display: none; } }
+  @media (max-width: 30rem) { .bar .gh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .bar .gh { width: 2.75rem; padding: 0; justify-content: center; } }
+
+  /* Buttons */
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.75rem; padding: 0 1.1rem; border-radius: 8px;
+    font: 500 0.9375rem var(--sans); text-decoration: none; border: 1px solid var(--line-2); color: var(--ink); background: var(--bg-1);
+    transition: background-color .15s, border-color .15s, transform .16s var(--out); cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--bg-2); border-color: rgba(255,255,255,.24); }
+  .btn:active { transform: scale(.97); }
+  .btn.solid { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.solid:hover { background: #fff; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .bar .btn { height: 2.5rem; font-size: 0.875rem; }
+  .cta-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.25rem; }
+
+  /* Command row: prompt, command, copy */
+  .cmd { display: flex; align-items: center; gap: 0.75rem; max-width: 41rem; margin: 0; padding: 0.5rem 0.5rem 0.5rem 1.1rem; text-align: left;
+    border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-1); }
+  .cmd > span { color: var(--ink-3); font: 400 0.875rem var(--mono); -webkit-user-select: none; user-select: none; align-self: flex-start; padding-top: 0.35rem; }
+  .cmd pre { flex: 1; min-width: 0; margin: 0; font: 400 0.875rem/1.65 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd .nb { white-space: nowrap; }
+  .copy { flex: none; height: 2rem; padding: 0 0.8rem; font-size: 0.8125rem; align-self: flex-start; }
+  .copy[data-done] { color: var(--ok); border-color: rgba(76,195,138,.4); }
+
+  .add { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; max-width: 30rem; }
+  .add a { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0 1rem; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-1);
+    font-weight: 500; white-space: nowrap; text-decoration: none; transition: background-color .15s, border-color .15s, transform .16s var(--out); }
+  .add a:hover { background: var(--bg-2); border-color: rgba(255,255,255,.28); }
+  .add a:active { transform: scale(.98); }
+  .add svg { width: 1.375rem; height: 1.375rem; flex: none; }
+  @media (max-width: 22.9rem) { .add { grid-template-columns: 1fr; } }
+  @media (max-width: 26rem) { .add a { padding: 0 0.7rem; gap: 0.55rem; font-size: 0.9375rem; } }
+  .seg { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--line); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { appearance: none; border: 0; background: none; padding: 0.45rem 0.95rem; border-radius: 7px; font: 500 0.875rem var(--sans); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+  .seg button:hover { color: var(--ink); }
+  .seg button:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--bg-2); color: var(--ink); }
+
+  .page { max-width: 50rem; margin: 0 auto; padding: 3.5rem 1rem 6rem; }
+  @media (min-width: 40rem) { .page { padding: 5rem 2rem 8rem; } }
+  h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); line-height: 1.06; letter-spacing: -0.04em; font-weight: 600; margin: 0 0 1rem; text-wrap: balance; }
+  h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.025em; font-weight: 600; margin: 4.5rem 0 0.6rem; }
+  .page p { color: var(--ink-2); margin: 0 0 1.5rem; text-wrap: pretty; max-width: 42rem; }
+  .page p a { color: var(--ink); }
+  .add { max-width: none; } .page .add a { padding: 0 0.8rem; gap: 0.6rem; }
+  @media (min-width: 48rem) { .add { grid-template-columns: repeat(4, 1fr); } }
+  .cmd { max-width: none; }
+  .cmd pre { line-height: 1.9; }
+  .seg { margin-bottom: 1rem; }
+  .page .hint { margin: 0.9rem 0 0; color: var(--ink-3); font-size: 0.9375rem; }
+  .steps { list-style: none; counter-reset: n; margin: 2rem 0 0; padding: 0; }
+  .steps > li { counter-increment: n; padding: 1.75rem 0; border-top: 1px solid var(--line-2); }
+  h3 { font-size: 1.1875rem; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 0.35rem; }
+  .steps h3::before { content: counter(n) ". "; color: var(--ink-3); }
+  .steps p { margin-bottom: 1rem; }
+  .steps .cmd + p { margin: 1rem 0 0; }
+  footer { border-top: 1px solid var(--line); }
+  footer .wrap { padding-block: 2.25rem 3rem; color: var(--ink-2); font-size: 0.9375rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
+  footer p { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
+  footer p svg { width: 24px; height: 24px; }
+  footer nav { display: flex; gap: 0.25rem 1.6rem; flex-wrap: wrap; }
+  footer a { display: inline-block; padding-block: 0.4rem; text-decoration: none; } footer a:hover { color: var(--ink); }
+  @media (max-width: 40rem) { .brand, .copy, .seg button, footer nav a { min-height: 2.75rem; } footer nav a { display: inline-flex; align-items: center; min-width: 2.75rem; } .bar .btn { height: 2.75rem; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+</style>
+<noscript><style>.copy, .seg, .again, .vs-pick { display: none !important; } [role=tabpanel] + [role=tabpanel] { margin-top: 1.5rem; }</style></noscript>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 8.5l3.2 3L13 4.5"/></symbol>
+  <symbol id="mark" viewBox="0 0 96 96" fill="none"><g clip-path="url(#mk)"><path d="M75 0H21C9.40202 0 0 9.40202 0 21V75C0 86.598 9.40202 96 21 96H75C86.598 96 96 86.598 96 75V21C96 9.40202 86.598 0 75 0Z" fill="#0B1A24"/><path d="M31 40.5C34.5899 40.5 37.5 37.5899 37.5 34C37.5 30.4101 34.5899 27.5 31 27.5C27.4101 27.5 24.5 30.4101 24.5 34C24.5 37.5899 27.4101 40.5 31 40.5Z" fill="#00ADD8"/><path d="M65 40.5C68.5899 40.5 71.5 37.5899 71.5 34C71.5 30.4101 68.5899 27.5 65 27.5C61.4101 27.5 58.5 30.4101 58.5 34C58.5 37.5899 61.4101 40.5 65 40.5Z" fill="#00ADD8"/><path d="M24 76V52C24 38 34 29 48 29C62 29 72 38 72 52V76H24Z" fill="#00ADD8"/><path d="M38.9999 53.6C40.9881 53.6 42.5999 51.9882 42.5999 50C42.5999 48.0118 40.9881 46.4 38.9999 46.4C37.0117 46.4 35.3999 48.0118 35.3999 50C35.3999 51.9882 37.0117 53.6 38.9999 53.6Z" fill="#0B1A24"/><path d="M56.9999 53.6C58.9881 53.6 60.5999 51.9882 60.5999 50C60.5999 48.0118 58.9881 46.4 56.9999 46.4C55.0117 46.4 53.3999 48.0118 53.3999 50C53.3999 51.9882 55.0117 53.6 56.9999 53.6Z" fill="#0B1A24"/><path d="M48 68.5C53.5228 68.5 58 65.1421 58 61C58 56.8579 53.5228 53.5 48 53.5C42.4772 53.5 38 56.8579 38 61C38 65.1421 42.4772 68.5 48 68.5Z" fill="#BFEFF7"/><path d="M48 60.2999C50.2091 60.2999 52 59.0463 52 57.5C52 55.9536 50.2091 54.7 48 54.7C45.7909 54.7 44 55.9536 44 57.5C44 59.0463 45.7909 60.2999 48 60.2999Z" fill="#0B1A24"/><path d="M10 80C20 71 76 71 86 80V86H10V80Z" fill="#F2B441"/></g><defs><clipPath id="mk"><rect width="96" height="96" rx="21" fill="white"/></clipPath></defs></symbol>
+  <symbol id="b-code" viewBox="0 0 24 24"><path fill="#D97757" fill-rule="evenodd" clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></symbol>
+  <symbol id="b-claude" viewBox="0 0 256 257"><path fill="#D97757" d="m50.228 170.321 50.357-28.257.843-2.463-.843-1.361h-2.462l-8.426-.518-28.775-.778-24.952-1.037-24.175-1.296-6.092-1.297L0 125.796l.583-3.759 5.12-3.434 7.324.648 16.202 1.101 24.304 1.685 17.629 1.037 26.118 2.722h4.148l.583-1.685-1.426-1.037-1.101-1.037-25.147-17.045-27.22-18.017-14.258-10.37-7.713-5.25-3.888-4.925-1.685-10.758 7-7.713 9.397.649 2.398.648 9.527 7.323 20.35 15.75L94.817 91.9l3.889 3.24 1.555-1.102.195-.777-1.75-2.917-14.453-26.118-15.425-26.572-6.87-11.018-1.814-6.61c-.648-2.723-1.102-4.991-1.102-7.778l7.972-10.823L71.42 0 82.05 1.426l4.472 3.888 6.61 15.101 10.694 23.786 16.591 32.34 4.861 9.592 2.592 8.879.973 2.722h1.685v-1.556l1.36-18.211 2.528-22.36 2.463-28.776.843-8.1 4.018-9.722 7.971-5.25 6.222 2.981 5.12 7.324-.713 4.73-3.046 19.768-5.962 30.98-3.889 20.739h2.268l2.593-2.593 10.499-13.934 17.628-22.036 7.778-8.749 9.073-9.657 5.833-4.601h11.018l8.1 12.055-3.628 12.443-11.342 14.388-9.398 12.184-13.48 18.147-8.426 14.518.778 1.166 2.01-.194 30.46-6.481 16.462-2.982 19.637-3.37 8.88 4.148.971 4.213-3.5 8.62-20.998 5.184-24.628 4.926-36.682 8.685-.454.324.519.648 16.526 1.555 7.065.389h17.304l32.21 2.398 8.426 5.574 5.055 6.805-.843 5.184-12.962 6.611-17.498-4.148-40.83-9.721-14-3.5h-1.944v1.167l11.666 11.406 21.387 19.314 26.767 24.887 1.36 6.157-3.434 4.86-3.63-.518-23.526-17.693-9.073-7.972-20.545-17.304h-1.36v1.814l4.73 6.935 25.017 37.59 1.296 11.536-1.814 3.76-6.481 2.268-7.13-1.297-14.647-20.544-15.1-23.138-12.185-20.739-1.49.843-7.194 77.448-3.37 3.953-7.778 2.981-6.48-4.925-3.436-7.972 3.435-15.749 4.148-20.544 3.37-16.333 3.046-20.285 1.815-6.74-.13-.454-1.49.194-15.295 20.999-23.267 31.433-18.406 19.702-4.407 1.75-7.648-3.954.713-7.064 4.277-6.286 25.47-32.405 15.36-20.092 9.917-11.6-.065-1.686h-.583L44.07 198.125l-12.055 1.555-5.185-4.86.648-7.972 2.463-2.593 20.35-13.999-.064.065Z"/></symbol>
+  <symbol id="b-codex" viewBox="0 0 24 24"><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></symbol>
+  <symbol id="b-cursor" viewBox="0 0 466.73 532.09"><path fill="#edecec" d="M457.43,125.94L244.42,2.96c-6.84-3.95-15.28-3.95-22.12,0L9.3,125.94c-5.75,3.32-9.3,9.46-9.3,16.11v247.99c0,6.65,3.55,12.79,9.3,16.11l213.01,122.98c6.84,3.95,15.28,3.95,22.12,0l213.01-122.98c5.75-3.32,9.3-9.46,9.3-16.11v-247.99c0-6.65-3.55-12.79-9.3-16.11h-.01ZM444.05,151.99l-205.63,356.16c-1.39,2.4-5.06,1.42-5.06-1.36v-233.21c0-4.66-2.49-8.97-6.53-11.31L24.87,145.67c-2.4-1.39-1.42-5.06,1.36-5.06h411.26c5.84,0,9.49,6.33,6.57,11.39h-.01Z"/></symbol>
+</svg>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>go-anything</a>
+    <nav aria-label="Main">
+      <a href="./#proof">Proof</a>
+      <a href="./#how">How it works</a>
+      <a href="./#compare">Compare</a>
+      <a href="reference.html">Docs</a>
+    </nav>
+    <div class="acts">
+      <a class="btn gh" href="https://github.com/tahmidbintaslim/go-anything"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>Star on GitHub</span></a>
+      <a class="btn solid" href="install.html" aria-current="page">Install</a>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <h1>Install go-anything</h1>
+  <p>Pick your coding agent. It opens with the setup request typed in, and you press Enter.</p>
+  <ul class="add">
+        <li><a href="claude-cli://open?q=Set%20up%20go-anything%20for%20me.%20Run%20%60claude%20plugin%20marketplace%20add%20tahmidbintaslim%2Fgo-anything%60%20and%20%60claude%20plugin%20install%20go-anything%40go-anything%60%2C%20then%20read%20its%20skill%20at%20https%3A%2F%2Fgithub.com%2Ftahmidbintaslim%2Fgo-anything%2Fblob%2Fmain%2Fplugins%2Fgo-anything%2Fskills%2Fgo-anything%2FSKILL.md%20.%20Then%20ask%20me%20which%20app%20to%20port%20and%20how%20it%20runs%20locally%2C%20and%20port%20the%20first%20route%20with%20it."><svg aria-hidden="true"><use href="#b-code"/></svg>Claude Code</a></li>
+        <li><a href="claude://code/new?q=Set%20up%20go-anything%20for%20me.%20Read%20its%20skill%20at%20https%3A%2F%2Fgithub.com%2Ftahmidbintaslim%2Fgo-anything%2Fblob%2Fmain%2Fplugins%2Fgo-anything%2Fskills%2Fgo-anything%2FSKILL.md%20and%20follow%20the%20setup%20steps.%20Then%20ask%20me%20which%20app%20to%20port%20and%20how%20it%20runs%20locally%2C%20and%20port%20the%20first%20route%20with%20it."><svg aria-hidden="true"><use href="#b-claude"/></svg>Claude Desktop</a></li>
+        <li><a href="codex://new?prompt=Set%20up%20go-anything%20for%20me.%20Run%20%60codex%20plugin%20marketplace%20add%20tahmidbintaslim%2Fgo-anything%60%20and%20%60codex%20plugin%20add%20go-anything%40go-anything%60%2C%20then%20read%20its%20skill%20at%20https%3A%2F%2Fgithub.com%2Ftahmidbintaslim%2Fgo-anything%2Fblob%2Fmain%2Fplugins%2Fgo-anything%2Fskills%2Fgo-anything%2FSKILL.md%20.%20Then%20ask%20me%20which%20app%20to%20port%20and%20how%20it%20runs%20locally%2C%20and%20port%20the%20first%20route%20with%20it."><svg aria-hidden="true"><use href="#b-codex"/></svg>Codex</a></li>
+        <li><a href="cursor://anysphere.cursor-deeplink/prompt?text=Set%20up%20go-anything%20for%20me.%20Read%20its%20skill%20at%20https%3A%2F%2Fgithub.com%2Ftahmidbintaslim%2Fgo-anything%2Fblob%2Fmain%2Fplugins%2Fgo-anything%2Fskills%2Fgo-anything%2FSKILL.md%20and%20follow%20the%20setup%20steps.%20Then%20ask%20me%20which%20app%20to%20port%20and%20how%20it%20runs%20locally%2C%20and%20port%20the%20first%20route%20with%20it."><svg aria-hidden="true"><use href="#b-cursor"/></svg>Cursor</a></li>
+  </ul>
+  <p class="hint">Nothing opened? The app isn't installed, or it is an older version. Use the commands below.</p>
+
+  <h2 id="agent">Add it to an agent by hand</h2>
+  <p>The agent learns the porting steps and installs the command line tool when it needs it.</p>
+  <div class="seg" role="tablist" aria-label="Choose one"><button type="button" role="tab" id="agent-0-t" aria-controls="agent-0" aria-selected="true">Claude Code</button><button type="button" role="tab" id="agent-1-t" aria-controls="agent-1" aria-selected="false">Codex</button><button type="button" role="tab" id="agent-2-t" aria-controls="agent-2" aria-selected="false">Cursor</button></div>
+<div role="tabpanel" id="agent-0" aria-labelledby="agent-0-t"><div class="cmd"><pre>claude plugin marketplace add tahmidbintaslim/go-anything
+claude plugin install go-anything@go-anything</pre><button type="button" class="btn copy">Copy</button></div></div>
+<div role="tabpanel" id="agent-1" aria-labelledby="agent-1-t"><div class="cmd"><pre>codex plugin marketplace add tahmidbintaslim/go-anything
+codex plugin add go-anything@go-anything</pre><button type="button" class="btn copy">Copy</button></div></div>
+<div role="tabpanel" id="agent-2" aria-labelledby="agent-2-t"><div class="cmd"><pre>go-anything init --legacy http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div><p class="hint">Writes the porting steps to <code>.cursorrules</code>. Install the CLI first, below.</p></div>
+
+  <h2 id="terminal">Install the command line tool</h2>
+  <p>One file, no other dependencies, no telemetry.</p>
+  <div class="seg" role="tablist" aria-label="Choose one"><button type="button" role="tab" id="os-0-t" aria-controls="os-0" aria-selected="true">With Go</button><button type="button" role="tab" id="os-1-t" aria-controls="os-1" aria-selected="false">macOS</button><button type="button" role="tab" id="os-2-t" aria-controls="os-2" aria-selected="false">Linux</button><button type="button" role="tab" id="os-3-t" aria-controls="os-3" aria-selected="false">Windows</button></div>
+<div role="tabpanel" id="os-0" aria-labelledby="os-0-t"><div class="cmd"><pre>go install github.com/tahmidbintaslim/go-anything@latest</pre><button type="button" class="btn copy">Copy</button></div><p class="hint">Needs Go 1.24.7 or newer. Command not found? Add <code>$(go env GOPATH)/bin</code> to your <code>PATH</code>.</p></div>
+<div role="tabpanel" id="os-1" aria-labelledby="os-1-t"><div class="cmd"><pre>curl -fsSLO https://github.com/tahmidbintaslim/go-anything/releases/download/v0.2.0/go-anything_0.2.0_darwin_arm64.tar.gz
+curl -fsSLO https://github.com/tahmidbintaslim/go-anything/releases/download/v0.2.0/checksums.txt
+shasum -a 256 -c checksums.txt --ignore-missing
+tar -xzf go-anything_0.2.0_darwin_arm64.tar.gz
+sudo install go-anything_0.2.0_darwin_arm64/go-anything /usr/local/bin/</pre><button type="button" class="btn copy">Copy</button></div><p class="hint">On an Intel Mac, change <code>arm64</code> to <code>amd64</code>.</p></div>
+<div role="tabpanel" id="os-2" aria-labelledby="os-2-t"><div class="cmd"><pre>curl -fsSLO https://github.com/tahmidbintaslim/go-anything/releases/download/v0.2.0/go-anything_0.2.0_linux_amd64.tar.gz
+curl -fsSLO https://github.com/tahmidbintaslim/go-anything/releases/download/v0.2.0/checksums.txt
+sha256sum -c checksums.txt --ignore-missing
+tar -xzf go-anything_0.2.0_linux_amd64.tar.gz
+sudo install go-anything_0.2.0_linux_amd64/go-anything /usr/local/bin/</pre><button type="button" class="btn copy">Copy</button></div><p class="hint">On ARM, change <code>amd64</code> to <code>arm64</code>.</p></div>
+<div role="tabpanel" id="os-3" aria-labelledby="os-3-t"><p>Download <a href="https://github.com/tahmidbintaslim/go-anything/releases/download/v0.2.0/go-anything_0.2.0_windows_amd64.zip">the zip for Intel and AMD</a> or <a href="https://github.com/tahmidbintaslim/go-anything/releases/download/v0.2.0/go-anything_0.2.0_windows_arm64.zip">for ARM</a>, unzip it, and put <code>go-anything.exe</code> in a folder on your <code>PATH</code>.</p></div>
+
+  <h2 id="first">Port your first route</h2>
+  <p>This assumes your app runs on port 8000. Use a local or staging copy with test data, never production: checking a route sends the recorded requests again, writes included.</p>
+  <ol class="steps">
+    <li><h3>Create the Go app</h3><p>Every route still goes to your old app.</p><div class="cmd"><pre>mkdir goapp &amp;&amp; cd goapp
+go-anything init --legacy http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div></li>
+    <li><h3>Record your app</h3><p>Leave this running and use your app at <code>127.0.0.1:9000</code>. Press Ctrl-C when you are done.</p><div class="cmd"><pre>go-anything record --target http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div></li>
+    <li><h3>Check the recording</h3><p>Your old app has to pass its own recording first.</p><div class="cmd"><pre>go-anything verify --target http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div></li>
+    <li><h3>Port a route and check it</h3><p>Ask your agent to port one route in <code>routes.go</code> and start the Go app on port 8080. Put your test data back as it was, then run:</p><div class="cmd"><pre>go-anything verify --target http://localhost:8080 --only /api/books <span class="nb">--ported</span></pre><button type="button" class="btn copy">Copy</button></div><p>Repeat until every route says Go. The <a href="reference.html">reference</a> has every option.</p></li>
+  </ol>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><svg aria-hidden="true"><use href="#mark"/></svg>go-anything · MIT · Built by Tahmid Rafi</p>
+    <nav aria-label="Footer">
+      <a href="install.html">Install</a>
+      <a href="reference.html">Reference</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="llms.txt">llms.txt</a>
+      <a href="https://github.com/tahmidbintaslim/go-anything/releases">Releases</a>
+      <a href="https://github.com/tahmidbintaslim/go-anything">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+// Tabs with arrow-key support. Panels ship visible for readers without script.
+document.querySelectorAll('[role=tablist]').forEach(list => {
+  const tabs = [...list.querySelectorAll('[role=tab]')];
+  const select = t => tabs.forEach(x => {
+    const on = x === t;
+    x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+  });
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t));
+    t.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
+    });
+  });
+  select(tabs.find(t => t.getAttribute('aria-selected') === 'true'));
+});
+// Copy buttons copy the <pre> beside them.
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+  const pre = b.previousElementSibling;
+  try { await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copied'; b.dataset.done = ''; }
+  catch { getSelection().selectAllChildren(pre); b.textContent = 'Selected'; }
+  setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600);
+}));
+</script>
+<script defer src="clarity.js"></script>
+</body>
+</html>

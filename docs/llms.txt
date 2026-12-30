@@ -16,7 +16,8 @@ replays the recording to check each route.
   put `go-anything` on PATH.
 - Claude Code skill: `claude plugin marketplace add tahmidbintaslim/go-anything` then
   `claude plugin install go-anything@go-anything`
-- Codex skill: `codex plugin marketplace add tahmidbintaslim/go-anything`
+- Codex skill: `codex plugin marketplace add tahmidbintaslim/go-anything` then
+  `codex plugin add go-anything@go-anything`
 
 - See it work first, no setup: `go run github.com/tahmidbintaslim/go-anything@latest demo`
 - `go install` puts the binary in `$(go env GOPATH)/bin`; add that to PATH if the shell can't find it.
@@ -73,5 +74,7 @@ Side effects (email, queues, outbound HTTP) are not checked.
 ## Links
 
 - Website: https://go-anything.tahmid.space/
+- Install, every agent and system: https://go-anything.tahmid.space/install.html
+- json-server ported to Go, with code and numbers: https://github.com/tahmidbintaslim/go-anything/tree/main/examples/json-server
 - Reference: https://go-anything.tahmid.space/reference.html
 - Source: https://github.com/tahmidbintaslim/go-anything

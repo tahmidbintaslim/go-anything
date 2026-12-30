@@ -137,11 +137,6 @@ components:
     textColor: "{colors.go-ink}"
     rounded: "{rounded.full}"
     padding: "0.32rem 0.55rem"
-  front-door-chip:
-    backgroundColor: "#0B1A20"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.chip}"
-    padding: "0.85rem 1.1rem"
   panel:
     backgroundColor: "{colors.bg-1}"
     rounded: "{rounded.lg}"
@@ -158,11 +153,11 @@ components:
 
 **Creative North Star: "The Replay Console"**
 
-The site is the category-standard developer-tool page played straight: near-black cool ground, hairline white-alpha rules, Geist and Geist Mono, and one working product shot instead of an illustration. Everything visible is something the tool actually does: a route board flipping from Express to Go as a verify log prints `ok` lines, a front-door diagram, a replay of real recorded responses, measured benchmark bars. The page earns trust by showing terminal output, not by decorating.
+The site is the category-standard developer-tool page played straight: near-black cool ground, hairline white-alpha rules, Geist and Geist Mono, and one working product shot instead of an illustration. Everything visible is something the tool actually does: a race between json-server and its Go port at the measured speeds, a grid of 174 recorded checks filling in, real `verify` output, a before and after table. The page earns trust by showing terminal output, not by decorating.
 
 Density is calm. Large, tight-tracked headlines carry a second clause in a dimmer ink; everything below them is small, precise and mono where it is machine output. Color is almost absent, which is what lets the few semantic colors mean something: cyan is Go, amber is the legacy app, green and red are verdicts.
 
-Depth is flat tonal layering (three near-black steps plus a darker terminal well) edged with 1px hairlines; shadows exist only under the two floating objects (install box, app window) and the front-door chip.
+Depth is flat tonal layering (three near-black steps plus a darker terminal well) edged with 1px hairlines; a shadow exists only under the hero window.
 
 **Key Characteristics:**
 - Dark only: one cool near-black ground, no light theme on the landing page.
@@ -176,7 +171,7 @@ Depth is flat tonal layering (three near-black steps plus a darker terminal well
 A cool near-black neutral ramp with four semantic hues that each carry exactly one meaning.
 
 ### Primary
-- **Go Cyan** (`go`): the Go language's own blue. Fills the route-board meter, the Go benchmark bar, the focus ring and text selection; at 35-45% alpha it borders Go destinations, the front-door chip and the numbered loop steps.
+- **Go Cyan** (`go`): the Go language's own blue. Fills the Go bars, the focus ring and text selection.
 - **Go Cyan Ink** (`go-ink`): the lighter cyan used for Go-labelled text on dark (the "Go" route badge, chip subtitle, Go destination heading, loop step numbers, highlighted commands in file excerpts). Text gets this tint; fills get `go`.
 
 ### Secondary
@@ -188,7 +183,7 @@ A cool near-black neutral ramp with four semantic hues that each carry exactly o
 
 ### Neutral
 - **Ground** (`bg`): page background and the translucent top bar base.
-- **Raised** (`bg-1`): panels, buttons, install box, app window.
+- **Raised** (`bg-1`): panels, buttons, command boxes, hero window.
 - **Raised Hover** (`bg-2`): hover fills, inline code chips, pressed segmented buttons, benchmark tracks.
 - **Terminal Well** (`term`): the verify log and the replay verdict block, one step darker than the ground.
 - **Hairline** (`line`) and **Hairline Strong** (`line-2`): dividers and container borders; strong is used on interactive and floating surfaces.
@@ -211,7 +206,7 @@ A cool near-black neutral ramp with four semantic hues that each carry exactly o
 **Character:** One neo-grotesk family at four weights (400/500/600/700 loaded, 400-600 used) paired with its own mono, so prose and terminal output read as one voice.
 
 ### Hierarchy
-- **Display** (600, clamp 2.5-4.75rem, line-height 1, -0.04em): the single hero headline, max 15ch, balanced.
+- **Display** (600, clamp 2.5-4rem, line-height 1.04, -0.04em): the single hero headline, balanced.
 - **Headline** (600, clamp 2-3rem, 1.05, -0.035em): section headings, max 22ch. The second clause sits in `ink-3` (`.soft`) as a quieter restatement.
 - **Lede / Intro** (400, clamp 1.0625-1.25rem / 1.125rem): the paragraph under each heading, `ink-2`, max 40rem, `text-wrap: pretty`.
 - **Title** (500, 1.0625rem): panel headings.
@@ -229,83 +224,66 @@ A cool near-black neutral ramp with four semantic hues that each carry exactly o
 
 ## Layout
 
-A single centered column, `max-width: 72rem`, with 1rem side gutters on phones and 2rem from 40rem up. The hero is centered (install box 44rem wide, app window 64rem); every later section is left-aligned with headings capped by `ch` widths.
+A single centered column, `max-width: 72rem`, with 1rem side gutters on phones and 2rem from 40rem up. The hero is two columns from 60rem: headline, one sentence and the agent buttons on the left, the race window on the right. Every section is left-aligned.
 
-Sections are separated by space, not rules: 6rem top padding, 8rem from 60rem up. The closing CTA is the one section that takes a top hairline. Internal rhythm sits on a quarter-rem scale (0.25 to 3rem).
+Sections have 5rem of vertical padding, 7.5rem from 60rem up. The proof section sits on a full-width `bg-1` band; the closing section takes a top hairline. The install page is one 50rem column. No horizontal page scroll: `overflow-x: clip` on html and body, `min-width: 0` on grid children.
 
-Two-column splits appear only from 56-60rem up (route board 1.1fr / log 1fr; agents 1fr / 1.15fr; benchmark 1.5fr / 1fr; front door 1fr / auto / 1.25fr) and collapse to one column below. The tested-stacks table restacks each row into a grid under 40rem. Nav links marked optional drop below 52rem, leaving brand and GitHub. No horizontal page scroll: `overflow-x: clip` on html and body, `min-width: 0` on grid children.
-
-Breakpoints in use: 40rem, 46rem, 48rem, 52rem, 56rem, 60rem.
+Breakpoints in use: 23rem, 26rem, 30rem, 40rem, 48rem, 60rem.
 
 ## Elevation & Depth
 
 Flat tonal layering by default: `bg` → `bg-1` → `bg-2`, with the darker `term` well sunk below the ground for terminal output. Hairline borders, not shadows, separate surfaces.
 
 ### Shadow Vocabulary
-- **Float** (`box-shadow: 0 24px 60px -24px rgba(0,0,0,.7)`): the hero install box.
-- **Product Shot** (`box-shadow: 0 40px 100px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.4)`): the app window only.
-- **Node** (`box-shadow: 0 12px 28px -12px rgba(0,0,0,.8)`): the front-door chip, lifting it off its connecting rule.
-- **Pressed Segment** (`box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 1px 2px rgba(0,0,0,.5)`): the active option of the fixed/buggy switch.
+- **Product Shot** (`box-shadow: 0 40px 100px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.4)`): the hero window only.
 
 The top bar is the one translucent surface: `rgba(10,11,13,.78)` with `backdrop-filter: saturate(140%) blur(10px)`.
 
 ### Named Rules
-**The Two Floaters Rule.** Only the hero's install box and app window cast large shadows. Everything else is flat with a hairline.
+**The One Floater Rule.** Only the hero window casts a shadow. Everything else is flat with a hairline.
 
 ## Shapes
 
-Gently rounded rectangles, never pills except for status badges. Radius grows with object size: 3px for bars and highlight marks, 5-6px for inline code and result pills, 8px for buttons and list buttons, 10px for the front-door chip, 12px for panels and the install box, 14px for the app window, fully round for route badges and the dots inside them. Window title bars are plain: no traffic-light dots, just a mono label and a hairline beneath. Connectors in the front-door diagram are 1px `line-2` rules that turn from vertical to horizontal at 56rem.
+Gently rounded rectangles, never pills except for status badges. Radius grows with object size: 3px for bars and highlight marks, 5-6px for inline code and result pills, 8px for buttons and list buttons, 10px for agent buttons and segmented switches, 12px for panels and command boxes, 14px for the hero window, fully round for route badges and the dots inside them. Window title bars are plain: no traffic-light dots, just a mono label and a hairline beneath.
 
 ## Components
 
 ### Buttons
 - **Shape:** 8px radius, 2.5rem tall (2rem in the top bar and for Copy), 1px `line-2` border.
 - **Default:** `bg-1` fill, `ink` text, Geist 500 0.9375rem, optional 16px inline SVG icon.
-- **Solid:** `ink` fill with `bg` text; hover goes to pure white. Used once per view for the primary action (Copy on the agent prompt, Install in the close).
+- **Solid:** `ink` fill with `bg` text; hover goes to pure white. Used once per view: Install in the top bar.
 - **Hover / Focus:** fill to `bg-2`, border to 24% white, 0.15s. Focus is a 2px `go` outline, 3px offset.
 - **Copy:** copies the adjacent `<pre>`; on success reads "Copied" in `ok` with a green-tinted border for 1.6s.
 
 ### Navigation
 Sticky 3.5rem top bar, translucent ground with blur, hairline bottom border. Brand (22px icon + 600 wordmark) left; `ink-2` text links (0.875rem) and a GitHub button right. Links lighten to `ink` on hover.
 
-### Tabs
-Underline tabs on a hairline: `ink-3` labels, selected label in `ink` with a 1px `ink` underline. Horizontal scroll without a scrollbar when they overflow. Full ARIA tablist with arrow-key movement. Shared by the install box, benchmark machine switch and install section.
+### Agent Buttons
+Four equal links in a 2 by 2 grid (one row on the install page): the agent's own icon and its name, 10px radius, `bg-1`, 3.5rem tall. Each opens that agent with the setup request typed in; nothing is sent until the reader presses Enter. A line below links to the install page.
+
+### Race Window (signature)
+The product shot. Two lanes, `legacy` for json-server and `go` for its port, count three seconds of requests at the speeds measured in `examples/json-server`. Under them, in a `term` well, 174 cells turn `ok`, one per recorded request, with the request being checked named in mono. The markup is the finished state; script plays it once when seen and again on Replay.
+
+### Before and After Table
+One row per measurement, the old value in `legacy` and the new one in `go-ink`, each over a 6px bar scaled within its row. It includes the row where Go barely wins, and the caveat sits under it.
+
+### Steps
+Three numbered rows (a real sequence): a short sentence on the left, what the tool shows on the right. The third has a segmented switch between a failing and a fixed port.
+
+### Segmented Switch
+A `bg-1` tray with a hairline and 10px radius; the selected option sits on `bg-2`. Used for step 3, the phone comparison and the install page's tabs (full ARIA tablist with arrow keys there).
 
 ### Command Box
-A 12px-radius box holding one mono `<pre>` with a Copy button. The hero has one (`go run … demo`); Get started has one per step, with the install tabs above the first.
-
-### Route Board (signature)
-The product shot. A 14px-radius window: title bar with the live "n of 9 routes in Go" count, meter and a Pause button, then one row per route. Each row is method + path, a lane, the front-door cell, a second lane and a status pill. The door cells stack into one column (`#0B1A20`, cyan hairlines, the burrow mark in the middle row). Requests are 6px dots with a tail: `ink` before the door, `legacy` or `go` after it. Below, a `term` well prints real `verify` output. The markup is the finished state; script rewinds it and ports the routes once, including one red FAIL that gets fixed.
-
-### Loop Story
-Four steps on the left, one `term` window on the right that stays in place while they scroll (60rem and up). Its output changes with the step, lines arriving 45ms apart, and nine cells at the bottom change colour in place: outline (recorded), `legacy`, `bad`, `go`. On phones and without script each step carries its own terminal.
+A 12px-radius box holding one mono `<pre>` with a Copy button.
 
 ### Comparison Table
-Hairline rows, own column on `bg-1` with a hairline frame. It says where another tool is the better pick, and carries the date it was checked. Under 60rem a segmented control shows one tool at a time beside go-anything.
-
-### Replay Demo
-Request list (8px list buttons, pressed state `bg-2` with `line-2` border) beside a pair of response panels and a `term` verdict block. A segmented fixed/buggy switch picks the port. Masked values get a 8% white highlight; mismatched lines a red wash. A small legend explains both.
-
-### Benchmark Bars
-Rows of label + tabular value over a 10px `bg-2` track; Go's fill is `go`, others `bar-rest`, widths proportional to the measured number. They grow once when first seen.
-
-### Tables
-Borderless rows divided by hairlines, `ink-3` 0.8125rem headers, first column `ink` 500. Results are green mono pills with a 6px dot. Under 40rem each row becomes a two-column grid with the description wrapping below.
-
-### Lists
-Numbered loop steps use a 1.75rem cyan-outlined circle counter in mono. Tick lists use 16px stroked SVG checks (`ok`) or dashes.
-
-### File Excerpt Window
-The app-window shell (title bar with mono filename) around a `<pre>` in `ink-2` mono with headings in `ink` and commands in `go-ink`. Long lines scroll horizontally inside the window with a thin themed scrollbar (`line-2` thumb on a transparent track), never the page.
-
-### Close CTA
-Centered headline with soft second clause, one `ink-2` sentence, and a solid button beside a default GitHub button. Separated from the page by a top hairline and 7rem of space.
+Hairline rows, own column on `bg-1`. Each tool is named with its own icon, linked to its repository. It says where another tool is the better pick, and carries the date it was checked. Under 60rem a segmented control shows one tool at a time beside go-anything.
 
 ### Footer
 Hairline top, `ink-3` 0.875rem text: one licence/privacy sentence left, a wrapping row of plain links right that lighten on hover.
 
 ### Motion
-Two authored moments, the Route Board and the Loop Story; nothing else fades in on scroll. The board stops offscreen, in a hidden tab and on Pause. Smooth scrolling and all transitions and animations are gated on `prefers-reduced-motion`; with reduced motion the board shows its finished state.
+One authored moment, the Race Window; nothing else fades in on scroll. All transitions and animations are gated on `prefers-reduced-motion`; with reduced motion the window shows its finished state and no Replay button.
 
 ## Do's and Don'ts
 
@@ -319,7 +297,7 @@ Two authored moments, the Route Board and the Loop Story; nothing else fades in 
 
 ### Don't:
 - **Don't** use gradient washes, gradient blobs or glows behind the hero or sections; the ground is a flat `#0A0B0D`.
-- **Don't** add logo walls, testimonial strips or grids of icon cards.
+- **Don't** add logo walls, testimonial strips or grids of icon cards. Brand icons are for naming a tool the reader picks (agent buttons, comparison), never for implying endorsement.
 - **Don't** add traffic-light dots to window title bars.
-- **Don't** give a third element a large drop shadow; only the install box and app window float.
+- **Don't** give a second element a large drop shadow; only the hero window floats.
 - **Don't** introduce a second accent hue or tint decorative elements cyan.
