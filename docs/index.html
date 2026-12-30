@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>go-anything: port your app to Go, ship only what matches</title>
-<meta name="description" content="Record your app's real traffic. Your coding agent writes the Go, one route at a time. verify passes a route only when it answers exactly like the original.">
+<title>go-anything: move your app to Go, keep every answer the same</title>
+<meta name="description" content="Your coding agent writes the Go, one route at a time. go-anything replays real requests and passes a route only when it answers like your old app.">
 <meta name="theme-color" content="#0A0B0D">
-<meta property="og:title" content="go-anything: port your app to Go, ship only what matches">
-<meta property="og:description" content="Record real traffic, ship a Go front door on day one, and let your agent port routes until verify exits 0. Express, PHP, Python, Ruby: anything that speaks HTTP.">
+<meta property="og:title" content="go-anything: move your app to Go, keep every answer the same">
+<meta property="og:description" content="Your coding agent writes the Go, one route at a time. go-anything replays real requests and passes a route only when it answers like your old app.">
 <meta property="og:image" content="https://go-anything.tahmid.space/og.png">
 <meta property="og:url" content="https://go-anything.tahmid.space/">
 <link rel="canonical" href="https://go-anything.tahmid.space/">
@@ -51,7 +51,9 @@
   .bar nav { display: flex; align-items: center; gap: 2rem; font-size: 0.9375rem; }
   .bar nav a { display: inline-block; padding-block: 0.4rem; color: var(--ink-2); text-decoration: none; transition: color .15s; }
   .bar nav a:hover { color: var(--ink); }
-  @media (max-width: 56rem) { .bar nav { display: none; } }
+  .bar .acts { display: flex; gap: 0.5rem; }
+  @media (max-width: 60rem) { .bar nav { display: none; } }
+  @media (max-width: 30rem) { .bar .gh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .bar .gh { width: 2.75rem; padding: 0; justify-content: center; } }
 
   /* Buttons */
   .btn { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.75rem; padding: 0 1.1rem; border-radius: 8px;
@@ -65,19 +67,8 @@
   .bar .btn { height: 2.5rem; font-size: 0.875rem; }
   .cta-row { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.25rem; }
 
-  /* Hero */
-  .hero { text-align: center; padding-block: 3rem 4rem; }
-  @media (min-width: 60rem) { .hero { padding-block: 3rem 6rem; } }
-  .version { display: inline-flex; align-items: center; gap: 0.6rem; margin: 0 0 1.5rem; padding: 0.3rem 0.9rem 0.3rem 0.35rem; border: 1px solid var(--line-2);
-    border-radius: 999px; background: var(--bg-1); color: var(--ink-2); font-size: 0.8125rem; }
-  .version b { font: 400 0.75rem var(--mono); color: var(--ink-2); background: var(--bg-2); border-radius: 999px; padding: 0.2rem 0.6rem; }
-  h1 { font-size: clamp(2.5rem, 6.4vw, 4.75rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 600; margin: 0 auto 1.75rem; text-wrap: balance; }
-  h1 .soft, h2 .soft { color: var(--ink-3); }
-  @media (min-width: 48rem) { h1 .soft, h2 .soft { display: block; } }
-  .lede { font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.5; color: var(--ink-2); max-width: 45rem; margin: 0 auto 2.25rem; text-wrap: pretty; }
-
   /* Command row: prompt, command, copy */
-  .cmd { display: flex; align-items: center; gap: 0.75rem; max-width: 41rem; margin: 0 auto; padding: 0.5rem 0.5rem 0.5rem 1.1rem; text-align: left;
+  .cmd { display: flex; align-items: center; gap: 0.75rem; max-width: 41rem; margin: 0; padding: 0.5rem 0.5rem 0.5rem 1.1rem; text-align: left;
     border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-1); }
   .cmd > span { color: var(--ink-3); font: 400 0.875rem var(--mono); -webkit-user-select: none; user-select: none; align-self: flex-start; padding-top: 0.35rem; }
   .cmd pre { flex: 1; min-width: 0; margin: 0; font: 400 0.875rem/1.65 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -85,530 +76,279 @@
   .copy { flex: none; height: 2rem; padding: 0 0.8rem; font-size: 0.8125rem; align-self: flex-start; }
   .copy[data-done] { color: var(--ok); border-color: rgba(76,195,138,.4); }
 
-  .cmd-note { margin: 0.9rem auto 0; color: var(--ink-3); font-size: 0.9375rem; }
+  .add { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; max-width: 30rem; }
+  .add a { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0 1rem; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-1);
+    font-weight: 500; white-space: nowrap; text-decoration: none; transition: background-color .15s, border-color .15s, transform .16s var(--out); }
+  .add a:hover { background: var(--bg-2); border-color: rgba(255,255,255,.28); }
+  .add a:active { transform: scale(.98); }
+  .add svg { width: 1.375rem; height: 1.375rem; flex: none; }
+  @media (max-width: 22.9rem) { .add { grid-template-columns: 1fr; } }
+  @media (max-width: 26rem) { .add a { padding: 0 0.7rem; gap: 0.55rem; font-size: 0.9375rem; } }
+  .seg { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--line); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg button { appearance: none; border: 0; background: none; padding: 0.45rem 0.95rem; border-radius: 7px; font: 500 0.875rem var(--sans); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+  .seg button:hover { color: var(--ink); }
+  .seg button:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--bg-2); color: var(--ink); }
 
-  .window { margin: 2.5rem auto 0; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-1);
-    overflow: hidden; text-align: left; box-shadow: 0 40px 100px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.4); }
-  .win-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0 1.2rem;
-    border-bottom: 1px solid var(--line); font: 400 0.8125rem var(--mono); color: var(--ink-2); }
-  .win-bar > span { white-space: nowrap; }
-  .win-bar .status { display: flex; align-items: center; gap: 0.75rem; color: var(--go-ink); }
-  @media (max-width: 40rem) { .win-bar .sub { display: none; } }
-  .meter { width: 11rem; height: 4px; background: var(--line-2); border-radius: 2px; overflow: hidden; }
-  .meter i { display: block; height: 100%; background: var(--go); transform: scaleX(.778); transform-origin: left; transition: transform .4s var(--out); }
-  @media (max-width: 40rem) { .meter { width: 4rem; } }
-  /* Route board: requests cross the Go front door to whichever side answers them */
-  .board { list-style: none; margin: 0; padding: 0; }
-  .board li { display: grid; grid-template-columns: 15rem minmax(0,1fr) 5.5rem minmax(0,1fr) 6.5rem 3rem; align-items: center; height: 2.9rem; padding: 0 1.2rem;
-    font: 400 0.9375rem/1.3 var(--mono); }
-  .board .route { display: grid; grid-template-columns: 3.5rem minmax(0,1fr); white-space: nowrap; }
-  .board .m { color: var(--ink-3); }
-  .board .path { overflow: hidden; text-overflow: ellipsis; }
-  .lane { position: relative; height: 1rem; overflow: hidden; }
-  .lane::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--line-2); }
-  .lane.out::before { background: var(--legacy); opacity: .45; transition: background-color .3s ease; }
-  .lane i { position: absolute; inset: 0; transform: translateX(-100%); color: var(--ink); }
-  .lane.out i { color: var(--legacy); }
-  .lane i::before { content: ""; position: absolute; right: 3px; top: calc(50% - 1px); width: 3.5rem; height: 2px; background: linear-gradient(90deg, transparent, currentColor); }
-  .lane i::after { content: ""; position: absolute; right: 0; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .board .d { position: relative; align-self: stretch; background: #0B1A20; border-inline: 1px solid rgba(0,173,216,.6); }
-  .board .d svg { position: absolute; inset: 50% auto auto 50%; width: 3.25rem; height: 3.25rem; transform: translate(-50%, -50%); }
-  .board .side { justify-self: end; }
-  .board .n { justify-self: end; color: var(--ink-3); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-  .board li[data-by=go] .lane.out::before { background: var(--go); opacity: .7; }
-  .board li[data-by=go] .lane.out i { color: var(--go-ink); }
-  .board li[data-by=bad] { background: rgba(242,112,94,.07); }
-  .board li[data-by=bad] .lane.out::before { background: var(--bad); opacity: .8; }
-  .board li[data-by=bad] .lane.out i, .board li[data-by=bad] .n { color: var(--bad); }
-  @media (max-width: 56rem) { .board li { grid-template-columns: 11rem minmax(0,1fr) 3rem minmax(0,1fr) 5.75rem; } .board .n { display: none; } .board .d svg { width: 2rem; height: 2rem; } }
-  @media (max-width: 40rem) { .board li { grid-template-columns: 9.1rem minmax(0,1fr) 2.1rem minmax(0,1fr) 5rem; padding: 0 0.75rem; font-size: 0.75rem; height: 2.75rem; }
-    .board .route { grid-template-columns: 2.2rem minmax(0,1fr); } .board .d svg { width: 1.6rem; height: 1.6rem; } }
-  /* Served-by is a status, so it is the one place a pill appears */
-  .side { display: inline-flex; align-items: center; gap: 0.4rem; font: 500 0.75rem/1 var(--mono); padding: 0.35rem 0.6rem; border-radius: 999px;
-    color: var(--legacy); background: rgba(227,166,62,.12); transition: color .2s ease, background-color .2s ease; }
-  .side::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-  .side.go { color: var(--go-ink); background: rgba(0,173,216,.14); }
-  .side.bad { color: var(--bad); background: rgba(242,112,94,.14); }
-  .out-log { margin: 0; min-height: 11.4rem; padding: 1.2rem; border-top: 1px solid var(--line); background: var(--term); font: 400 0.9375rem/1.8 var(--mono); color: var(--ink-2);
-    white-space: pre-wrap; overflow-wrap: anywhere; }
-  @media (max-width: 40rem) { .out-log { font-size: 0.8125rem; min-height: 14rem; padding: 1rem 0.75rem; } }
-  .t-ok { color: var(--ok); } .t-bad { color: var(--bad); } .t-dim { color: var(--ink-3); } .t-go { color: var(--go-ink); } .t-leg { color: var(--legacy); } .t-in { color: var(--ink); }
-  .pause { appearance: none; background: none; border: 1px solid var(--line-2); border-radius: 6px; color: var(--ink-2); font: 500 0.8125rem var(--sans); padding: 0.3rem 0.7rem; min-width: 4.4rem; cursor: pointer; }
-  .pause:hover { color: var(--ink); border-color: rgba(255,255,255,.24); }
-  .win-bar .left { display: flex; align-items: center; gap: 1rem; }
-
-  /* Sections and bands */
-  section { padding: 4.5rem 0; }
-  @media (min-width: 60rem) { section { padding: 6.5rem 0; } }
+  section { padding: 5rem 0; }
+  @media (min-width: 60rem) { section { padding: 7.5rem 0; } }
   .band { background: var(--bg-1); }
-  h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 1.25rem; max-width: 22em; text-wrap: balance; }
-  h3 { font-size: 1.125rem; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
-  .intro { color: var(--ink-2); font-size: 1.1875rem; line-height: 1.55; max-width: 41rem; margin: 0 0 3rem; text-wrap: pretty; }
-  .panel { border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-1); }
-  .band .panel { background: var(--bg); }
+  h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -0.04em; font-weight: 600; margin: 0 0 1.5rem; text-wrap: balance; }
+  h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 3rem; max-width: 22em; text-wrap: balance; }
+  .soft { color: var(--ink-3); }
+  h2 .soft { display: block; }
+  @media (min-width: 48rem) { h1 .soft { display: block; } }
+  .keep { white-space: nowrap; }
+  h3 { font-size: clamp(1.375rem, 2.2vw, 1.75rem); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 0.75rem; }
 
-  /* The loop: steps scroll on the left, one terminal stays put on the right */
-  .story { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 3.5rem; }
-  .story h3 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); letter-spacing: -0.02em; margin-bottom: 0.75rem; }
-  .story p { margin: 0; color: var(--ink-2); max-width: 32rem; text-wrap: pretty; }
-  .term { border: 1px solid var(--line-2); border-radius: 14px; background: var(--term); overflow: hidden; margin-top: 1.5rem; min-width: 0; }
-  .term .win-bar { background: var(--bg-1); }
-  .term pre { margin: 0; padding: 1.2rem; font: 400 0.9375rem/1.8 var(--mono); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
-  @media (max-width: 40rem) { .term pre { font-size: 0.8125rem; padding: 1rem; } }
-  .cells { display: flex; align-items: center; gap: 0.35rem; padding: 0.9rem 1.2rem; border-top: 1px solid var(--line); font: 400 0.8125rem var(--mono); color: var(--ink-2); }
-  .cells i { width: 1.1rem; height: 1.1rem; border-radius: 3px; border: 1px solid var(--ink-3); transition: background-color .35s ease, border-color .35s ease; }
-  .cells i.leg { background: var(--legacy); border-color: var(--legacy); } .cells i.go { background: var(--go); border-color: var(--go); } .cells i.bad { background: var(--bad); border-color: var(--bad); }
-  .cells span { margin-left: 0.65rem; }
-  @media (max-width: 40rem) { .cells i { width: 0.8rem; height: 0.8rem; } }
-  /* With script on a wide screen the four terminals become one, held in .stage */
-  .stage { display: none; }
-  @media (min-width: 60rem) {
-    .live .stage { display: block; }
-    .live { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 5rem; }
-    .live .story { gap: 0; margin: 0; }
-    .live .story li { min-height: 64vh; display: flex; flex-direction: column; justify-content: center; }
-    .live .story li h3 { transition: color .3s ease; } .live .story li:not(.on) h3 { color: var(--ink-3); }
-    .stage .term { position: sticky; top: calc(50vh - 14.5rem); margin: 0; }
-    .stage pre { height: 23rem; }
+  /* Hero: what it does and how to add it on the left, a real port running on the right */
+  .hero { padding-block: 3rem 5rem; }
+  .hero .wrap { display: grid; gap: 3rem; align-items: center; }
+  .hero .wrap > * { min-width: 0; }
+  @media (min-width: 60rem) { .hero { padding-block: 5rem 7rem; } .hero .wrap { grid-template-columns: 1fr 1.12fr; gap: 4rem; } }
+  .lede { font-size: 1.1875rem; line-height: 1.5; color: var(--ink-2); max-width: 32rem; margin: 0 0 2rem; text-wrap: pretty; }
+  .add-note { margin: 1rem 0 0; color: var(--ink-3); font-size: 0.9375rem; max-width: 30rem; }
+  .add-note a { color: var(--ink); }
+
+  .window { border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-1); overflow: hidden; }
+  .hero .window { margin: 0; box-shadow: 0 40px 100px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(0,0,0,.4); }
+  .win-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; padding: 0 1.25rem; border-bottom: 1px solid var(--line); font-size: 0.875rem; color: var(--ink-2); }
+  .again { appearance: none; background: none; border: 1px solid var(--line-2); border-radius: 6px; color: var(--ink-2); font: 500 0.8125rem var(--sans); min-height: 2rem; padding: 0 0.75rem; cursor: pointer; }
+  .again:hover { color: var(--ink); border-color: rgba(255,255,255,.24); }
+  @media (max-width: 40rem) { .again { min-height: 2.75rem; } .win-bar { min-height: 3.5rem; } }
+  .race { padding: 1.5rem 1.25rem 1.75rem; display: grid; gap: 1.75rem; }
+  .lane { display: grid; grid-template-columns: 1fr auto; gap: 0.6rem 1rem; align-items: baseline; }
+  .lane span { font-weight: 500; }
+  .lane b { font: 500 clamp(1.5rem, 3.4vw, 2.25rem)/1 var(--mono); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--legacy); }
+  .lane.g b { color: var(--go-ink); }
+  .lane i { grid-column: 1 / -1; display: block; height: 0.875rem; border-radius: 3px; background: var(--bg-2); overflow: hidden; }
+  .lane i::before { content: ""; display: block; height: 100%; width: 11.1%; background: var(--legacy); transform-origin: left; transform: scaleX(var(--p, 1)); }
+  .lane.g i::before { width: 100%; background: var(--go); }
+  .match { border-top: 1px solid var(--line); background: var(--term); padding: 1.25rem; }
+  .cells { display: grid; grid-template-columns: repeat(29, 1fr); gap: 3px; }
+  .cells i { aspect-ratio: 1; border-radius: 2px; background: var(--ok); }
+  .cells i.off { background: var(--bg-2); }
+  .now { display: flex; justify-content: space-between; gap: 1rem; margin: 1.1rem 0 0; font: 400 0.8125rem/1.5 var(--mono); color: var(--ink-2); }
+  .now span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .now span:last-child { color: var(--ok); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* Before and after */
+  .ba { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; }
+  .ba th, .ba td { border-top: 1px solid var(--line-2); padding: 1.35rem 2rem 1.35rem 0; vertical-align: middle; font-weight: 400; }
+  .ba thead > tr > * { border-top: 0; padding-block: 0 1rem; color: var(--ink-2); font-weight: 500; }
+  .ba thead .icon { width: 1.25rem; height: 1.25rem; vertical-align: -0.25rem; margin-right: 0.6rem; }
+  .ba tbody th { font-weight: 500; font-size: 1.125rem; }
+  .ba th:first-child { width: 32%; }
+  .ba td { font: 500 1.25rem/1.2 var(--mono); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--legacy); }
+  .ba td + td { color: var(--go-ink); padding-right: 0; }
+  .ba td small { font: 400 0.875rem var(--sans); letter-spacing: 0; color: var(--ink-3); margin-left: 0.35rem; }
+  .ba td i { display: block; height: 6px; border-radius: 2px; margin-top: 0.7rem; width: max(3px, var(--w)); background: var(--legacy); }
+  .ba td + td i { background: var(--go); }
+  @media (max-width: 40rem) {
+    .ba, .ba thead, .ba tbody { display: block; } .ba tr { display: grid; grid-template-columns: 1fr 1fr; }
+    .ba thead td { display: none; } .ba thead th { width: auto; font-size: 0.9375rem; padding-right: 0.75rem; }
+    .ba tbody th:first-child { width: auto; grid-column: 1 / -1; padding: 1.1rem 0 0.6rem; font-size: 1rem; }
+    .ba tbody td { border-top: 0; padding: 0 1rem 1.25rem 0; }
   }
-  .story-wrap { margin-top: 1rem; }
-  .story .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
-  @media (prefers-reduced-motion: no-preference) { .stage pre > span { animation: in .3s var(--out) both; animation-delay: calc(var(--i) * 45ms); } }
-  @keyframes in { from { opacity: 0; transform: translateY(5px); } }
+  .after { margin: 2rem 0 0; max-width: 44rem; color: var(--ink-2); text-wrap: pretty; }
 
-  /* Verify spec list */
-  .spec { display: grid; gap: 0 1.9rem; margin: 0; }
-  @media (min-width: 40rem) { .spec { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 60rem) { .spec { grid-template-columns: repeat(3, 1fr); } }
-  .spec div { border-top: 1px solid var(--line-2); padding: 1.5rem 0 2.25rem; }
-  .spec dt { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
-  .spec dd { margin: 0.6rem 0 0; color: var(--ink-2); font-size: 1rem; max-width: 24rem; }
-  .wont { margin: 0.75rem 0 0; color: var(--ink-2); font-size: 1rem; }
-  .wont b { color: var(--ink); font-weight: 600; margin-right: 0.4rem; }
-
-  /* Recorded-request demo */
-  .try { margin: 4.5rem 0 0; }
-  .try > h3 { font-size: 1.375rem; margin-bottom: 0.6rem; }
-  .try > p { color: var(--ink-2); max-width: 41rem; margin: 0 0 2rem; }
-  .proof { display: grid; gap: 1.5rem; }
-  @media (min-width: 60rem) { .proof { grid-template-columns: 15rem 1fr; gap: 2rem; } }
-  .proof > * { min-width: 0; }
-  .reqs { display: flex; flex-direction: column; gap: 0.25rem; }
-  @media (max-width: 59.99rem) { .reqs { flex-direction: row; flex-wrap: wrap; } }
-  .reqs button { appearance: none; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px;
-    padding: 0.55rem 0.75rem; cursor: pointer; color: var(--ink-2); font: 500 0.875rem var(--sans); transition: background-color .15s, color .15s; }
-  .reqs button small { display: block; font: 400 0.75rem var(--mono); color: var(--ink-3); margin-top: 0.1rem; }
-  .reqs button[aria-pressed="true"] { border-color: var(--line-2); color: var(--ink); background: var(--bg-2); }
-  .reqs button:hover { color: var(--ink); background: var(--bg-2); }
-  .proof-top { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-  .switch, .seg { display: inline-flex; padding: 4px; border-radius: 10px; background: var(--bg); }
-  .switch button, .seg button { appearance: none; border: 0; background: none; padding: 0.45rem 0.95rem; border-radius: 7px; font: 500 0.8125rem var(--sans); color: var(--ink-2); cursor: pointer; white-space: nowrap; }
-  .switch button:hover, .seg button:hover { color: var(--ink); }
-  .switch button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--bg-2); color: var(--ink); }
-  .reqline { font: 400 0.8125rem/1.5 var(--mono); margin: 0; color: var(--ink); overflow-wrap: anywhere; }
-  .reqline span { color: var(--ink-3); }
-  .pair { display: grid; gap: 1rem; }
-  @media (min-width: 46rem) { .pair { grid-template-columns: 1fr 1fr; } }
-  .pair > * { min-width: 0; }
-  .resp { overflow: hidden; }
-  .resp h3 { margin: 0; padding: 0.65rem 0.9rem; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 0.5rem; color: var(--ink-2); }
-  .resp h3 span { font-family: var(--mono); color: var(--ink-3); font-weight: 400; }
-  .resp pre { margin: 0; padding: 0.75rem 0.9rem; font: 400 0.8125rem/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
-  .resp .meta { color: var(--ink-3); }
-  .resp .mask { background: rgba(255,255,255,.08); border-radius: 3px; }
-  .resp .diff { background: rgba(242,112,94,.14); color: #FFB8AD; display: inline-block; width: 100%; border-radius: 3px; }
-  .verdict { margin-top: 1rem; background: var(--term); border: 1px solid var(--line); border-radius: var(--r); padding: 0.9rem 1rem; font: 400 0.8125rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink-2); }
-  .verdict .bad { color: var(--bad); } .verdict .ok { color: var(--ok); } .verdict .dim { color: var(--ink-3); }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; color: var(--ink-3); font-size: 0.8125rem; margin-top: 0.9rem; }
-  .legend i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; vertical-align: -0.1rem; margin-right: 0.4rem; }
+  /* Three steps, each with what you would see */
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+  .steps li { counter-increment: n; display: grid; gap: 1.75rem; padding: 3rem 0; border-top: 1px solid var(--line-2); }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li > * { min-width: 0; }
+  @media (min-width: 60rem) { .steps li { grid-template-columns: 1fr 1.5fr; gap: 4rem; } }
+  .steps h3::before { content: counter(n) ". "; color: var(--ink-3); }
+  .steps p { margin: 0; color: var(--ink-2); max-width: 28rem; text-wrap: pretty; }
+  .steps .seg { margin-top: 1.5rem; background: var(--bg); }
+  .out { margin: 0; padding: 1.25rem; background: var(--term); border: 1px solid var(--line-2); border-radius: 12px; font: 400 0.9375rem/1.8 var(--mono); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (max-width: 40rem) { .out { font-size: 0.75rem; padding: 1rem; } }
+  .out b { font-weight: 400; color: var(--ink); } .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .routes { list-style: none; margin: 0; padding: 0.5rem 1.25rem; background: var(--term); border: 1px solid var(--line-2); border-radius: 12px; }
+  .steps .routes li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0; border-top: 1px solid var(--line); counter-increment: none; font: 400 0.9375rem var(--mono); }
+  .steps .routes li:first-child { border-top: 0; }
+  @media (max-width: 40rem) { .steps .routes li { font-size: 0.8125rem; } }
+  .side { font: 500 0.8125rem/1 var(--sans); padding: 0.4rem 0.7rem; border-radius: 999px; color: var(--legacy); background: rgba(227,166,62,.12); white-space: nowrap; }
+  .side.go { color: var(--go-ink); background: rgba(0,173,216,.14); }
 
   /* Comparison */
-  .vs-pick { display: none; margin: 0 0 1rem; }
-  .vs-pick button[aria-pressed="true"] { background: var(--bg-2); color: var(--ink); }
-  .vs { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 1rem; line-height: 1.5; }
-  .vs th, .vs td { padding: 1.1rem 1.25rem 1.1rem 0; border-top: 1px solid var(--line-2); vertical-align: top; font-weight: 400; color: var(--ink-2); }
-  .vs thead td { border-top: 0; }
-  .vs thead th { border-top: 0; padding-block: 1rem; font-size: 1.125rem; font-weight: 600; color: var(--ink); }
-  .vs tbody th { width: 15%; color: var(--ink); font-weight: 500; }
-  .vs .us { background: var(--bg-1); color: var(--ink); padding-left: 1.25rem; box-shadow: inset 1px 0 var(--line-2), inset -1px 0 var(--line-2); }
-  .vs thead .us { border-radius: 12px 12px 0 0; box-shadow: inset 1px 0 var(--line-2), inset -1px 0 var(--line-2), inset 0 1px var(--line-2); }
-  .vs tbody tr:last-child .us { border-radius: 0 0 12px 12px; box-shadow: inset 1px 0 var(--line-2), inset -1px 0 var(--line-2), inset 0 -1px var(--line-2); }
-  .vs .us + td, .vs .us + th { padding-left: 1.25rem; }
-  .vs tr:last-child > * { color: var(--ink); }
-  .vs-scroll { overflow-x: auto; }
-  @media (max-width: 60rem) { .vs { min-width: 56rem; } }
-  .js .vs-scroll { overflow: visible; }
+  .vs-pick { display: none; margin: 0 0 1.25rem; }
+  .vs { width: 100%; border-collapse: collapse; table-layout: fixed; text-align: left; font-size: 1rem; line-height: 1.45; }
+  .vs th, .vs td { padding: 1.25rem 1.25rem 1.25rem 0; border-top: 1px solid var(--line-2); vertical-align: top; font-weight: 400; color: var(--ink-2); }
+  .vs thead > tr > * { border-top: 0; font-size: 1.0625rem; font-weight: 600; color: var(--ink); vertical-align: middle; }
+  .vs thead img, .vs thead svg { display: block; width: 40px; height: 40px; border-radius: 9px; margin-bottom: 0.75rem; }
+  .vs thead a { text-decoration: none; } .vs thead a:hover { text-decoration: underline; }
+  .vs tbody th { color: var(--ink); font-weight: 500; }
+  .vs tr > :first-child { width: 14%; }
+  .vs .us { background: var(--bg-1); color: var(--ink); padding-left: 1.25rem; }
+  .vs thead .us { border-radius: 12px 12px 0 0; } .vs tbody tr:last-child .us { border-radius: 0 0 12px 12px; }
+  .vs .us + * { padding-left: 1.25rem; }
+  .vs-note { margin: 1.75rem 0 0; color: var(--ink-3); font-size: 0.9375rem; }
   @media (max-width: 60rem) {
-    .js .vs-pick { display: inline-flex; }
-    .js .vs { min-width: 0; display: block; } .js .vs thead, .js .vs tbody { display: block; }
-    .js .vs tr { display: grid; grid-template-columns: 1fr 1fr; }
-    .js .vs th, .js .vs td { width: auto; }
-    .js .vs thead tr > :first-child { display: none; }
-    .js .vs tbody th { grid-column: 1 / -1; padding: 1.25rem 0 0.5rem; }
-    .js .vs tbody td { border-top: 0; padding: 0.75rem; font-size: 0.9375rem; }
-    .js .vs tbody tr .us, .js .vs tbody tr:last-child .us, .js .vs thead .us { box-shadow: none; border-radius: 8px; padding: 0.75rem; }
-    .js .vs thead th { padding: 0.75rem; }
-    .js .vs[data-vs="1"] tr > :nth-child(n+4), .js .vs[data-vs="2"] tr > :is(:nth-child(3), :nth-child(5)), .js .vs[data-vs="3"] tr > :is(:nth-child(3), :nth-child(4)) { display: none; }
+    .vs-scroll { overflow-x: auto; } .vs { min-width: 58rem; }
+    .js .vs-pick { display: inline-flex; } .js .vs-scroll { overflow: visible; }
+    .js .vs { min-width: 0; display: block; } .js .vs :is(thead, tbody) { display: block; }
+    .js .vs tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.5rem; }
+    .js .vs tr > :first-child { width: auto; } .js .vs thead td { display: none; }
+    .js .vs thead th { padding: 1rem; }
+    .js .vs tbody th { grid-column: 1 / -1; padding: 1.1rem 0 0.5rem; }
+    .js .vs tbody td { border-top: 0; padding: 0.85rem 1rem; margin-bottom: 1rem; font-size: 0.9375rem; }
+    .js .vs :is(thead, tbody) tr .us { border-radius: 8px; }
+    .js .vs tr > :nth-child(n+3) { display: none; }
+    .js .vs[data-vs="1"] tr > :nth-child(3), .js .vs[data-vs="2"] tr > :nth-child(4), .js .vs[data-vs="3"] tr > :nth-child(5), .js .vs[data-vs="4"] tr > :nth-child(6) { display: revert; }
   }
-  .vs-note { margin: 1.5rem 0 0; color: var(--ink-3); font-size: 0.9375rem; max-width: 48rem; }
 
-  /* Benchmark */
-  .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
-  .bars li { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem 1rem; align-items: baseline; }
-  .bars b { font-weight: 500; font-size: 1.5rem; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .bars .track { grid-column: 1 / -1; height: 10px; border-radius: 3px; background: var(--bg-2); overflow: hidden; }
-  .bars .track i { display: block; height: 100%; width: var(--w); background: #59606B; border-radius: 3px; transform-origin: left; }
-  .bars .g .track i { background: var(--go); }
-  @media (prefers-reduced-motion: no-preference) { .bars.play .track i { animation: grow 1s var(--out) both; } }
-  @keyframes grow { from { transform: scaleX(0); } }
-
-  /* Agents */
-  .split { display: grid; gap: 2.5rem; align-items: center; }
-  @media (min-width: 60rem) { .split { grid-template-columns: 1fr 1.15fr; gap: 4rem; } }
-  .split > * { min-width: 0; }
-  .split .intro { margin-bottom: 2rem; }
-  .agents { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; list-style: none; margin: 0; padding: 0; font: 400 0.9375rem var(--mono); color: var(--ink-2); }
-  .file { margin: 0; box-shadow: none; }
-  .file .win-bar { justify-content: flex-start; color: var(--ink-3); }
-  .file pre { margin: 0; padding: 1.5rem 1.5rem 1.75rem; font: 400 0.875rem/1.95 var(--mono); color: var(--ink-2); white-space: pre; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
-  @media (max-width: 40rem) { .file pre { padding: 1.1rem 1rem 1.25rem; font-size: 0.8125rem; line-height: 1.8; white-space: pre-wrap; } }
-  .file pre:focus-visible { outline: 2px solid var(--go-ink); outline-offset: -2px; }
-  .file pre .h { color: var(--ink); font-weight: 500; }
-
-  .stacks { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; align-items: baseline; margin: 3.5rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line-2); color: var(--ink-2); }
-  .stacks p { margin: 0; } .stacks ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; list-style: none; margin: 0; padding: 0; font: 400 0.9375rem var(--mono); color: var(--ink); }
-
-  /* First run on your own app */
-  .run { list-style: none; counter-reset: n; margin: 3rem 0 0; padding: 0; display: grid; }
-  .run > li { counter-increment: n; display: grid; gap: 1rem; padding: 2rem 0; border-top: 1px solid var(--line-2); }
-  .run > li > * { min-width: 0; }
-  @media (min-width: 60rem) { .run > li { grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 5rem; align-items: start; } }
-  .run h3 { font-size: 1.375rem; margin-bottom: 0.5rem; }
-  .run h3::before { content: counter(n) "."; display: inline-block; min-width: 1.75rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .run p { margin: 0; color: var(--ink-2); }
-  .run .cmd { max-width: none; margin: 0; background: var(--bg); }
-  .run .hint { margin-top: 0.75rem; font-size: 0.9375rem; color: var(--ink-3); }
-  @media (max-width: 30rem) { .seg button { padding-inline: 0.6rem; } }
-  .seg { margin-bottom: 1rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .fine { margin: 1.5rem 0 0; color: var(--ink-3); font-size: 0.9375rem; }
-
-  /* Close */
-  .close { text-align: center; }
-  .close .mark { width: 96px; height: 96px; margin-bottom: 1.5rem; }
-  .close h2 { margin: 0 auto 2rem; }
-  .close h2 .soft { display: block; }
-
+  .last { border-top: 1px solid var(--line); }
+  .last .wrap { display: grid; gap: 2rem; align-items: center; }
+  .last .wrap > * { min-width: 0; }
+  @media (min-width: 60rem) { .last .wrap { grid-template-columns: 1fr 1.12fr; gap: 4rem; } }
+  .last h2 { margin: 0; }
+  .last p { margin: 1rem 0 0; color: var(--ink-2); }
+  footer { border-top: 1px solid var(--line); }
   footer .wrap { padding-block: 2.25rem 3rem; color: var(--ink-2); font-size: 0.9375rem; display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: center; }
   footer p { display: flex; align-items: center; gap: 0.6rem; margin: 0; }
   footer p svg { width: 24px; height: 24px; }
   footer nav { display: flex; gap: 0.25rem 1.6rem; flex-wrap: wrap; }
   footer a { display: inline-block; padding-block: 0.4rem; text-decoration: none; } footer a:hover { color: var(--ink); }
-  /* Phone tap targets */
-  @media (max-width: 40rem) {
-    .brand, .copy, .pause, .switch button, .seg button, footer nav a { min-height: 2.75rem; }
-    footer nav a { display: inline-flex; align-items: center; min-width: 2.75rem; }
-  }
-  @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+  @media (max-width: 40rem) { .brand, .copy, .seg button, footer nav a { min-height: 2.75rem; } footer nav a { display: inline-flex; align-items: center; min-width: 2.75rem; } .bar .btn { height: 2.75rem; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
-<!-- Without script: drop the controls that need it and stack the install methods. -->
-<noscript><style>
-  .copy, .seg, .switch, .reqs, .pause { display: none; }
-  .proof { grid-template-columns: minmax(0, 1fr); }
-  [role=tabpanel] + [role=tabpanel] { margin-top: 1.75rem; }
-  [role=tabpanel]::before { content: attr(data-label); display: block; margin-bottom: 0.5rem; font-weight: 600; }
-</style></noscript>
+<noscript><style>.copy, .seg, .again, .vs-pick { display: none !important; } [role=tabpanel] + [role=tabpanel] { margin-top: 1.5rem; }</style></noscript>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
   <symbol id="i-ok" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 8.5l3.2 3L13 4.5"/></symbol>
-  <symbol id="i-no" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M4 8h8"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M3 8h10M9 4l4 4-4 4"/></symbol>
   <symbol id="mark" viewBox="0 0 96 96" fill="none"><g clip-path="url(#mk)"><path d="M75 0H21C9.40202 0 0 9.40202 0 21V75C0 86.598 9.40202 96 21 96H75C86.598 96 96 86.598 96 75V21C96 9.40202 86.598 0 75 0Z" fill="#0B1A24"/><path d="M31 40.5C34.5899 40.5 37.5 37.5899 37.5 34C37.5 30.4101 34.5899 27.5 31 27.5C27.4101 27.5 24.5 30.4101 24.5 34C24.5 37.5899 27.4101 40.5 31 40.5Z" fill="#00ADD8"/><path d="M65 40.5C68.5899 40.5 71.5 37.5899 71.5 34C71.5 30.4101 68.5899 27.5 65 27.5C61.4101 27.5 58.5 30.4101 58.5 34C58.5 37.5899 61.4101 40.5 65 40.5Z" fill="#00ADD8"/><path d="M24 76V52C24 38 34 29 48 29C62 29 72 38 72 52V76H24Z" fill="#00ADD8"/><path d="M38.9999 53.6C40.9881 53.6 42.5999 51.9882 42.5999 50C42.5999 48.0118 40.9881 46.4 38.9999 46.4C37.0117 46.4 35.3999 48.0118 35.3999 50C35.3999 51.9882 37.0117 53.6 38.9999 53.6Z" fill="#0B1A24"/><path d="M56.9999 53.6C58.9881 53.6 60.5999 51.9882 60.5999 50C60.5999 48.0118 58.9881 46.4 56.9999 46.4C55.0117 46.4 53.3999 48.0118 53.3999 50C53.3999 51.9882 55.0117 53.6 56.9999 53.6Z" fill="#0B1A24"/><path d="M48 68.5C53.5228 68.5 58 65.1421 58 61C58 56.8579 53.5228 53.5 48 53.5C42.4772 53.5 38 56.8579 38 61C38 65.1421 42.4772 68.5 48 68.5Z" fill="#BFEFF7"/><path d="M48 60.2999C50.2091 60.2999 52 59.0463 52 57.5C52 55.9536 50.2091 54.7 48 54.7C45.7909 54.7 44 55.9536 44 57.5C44 59.0463 45.7909 60.2999 48 60.2999Z" fill="#0B1A24"/><path d="M10 80C20 71 76 71 86 80V86H10V80Z" fill="#F2B441"/></g><defs><clipPath id="mk"><rect width="96" height="96" rx="21" fill="white"/></clipPath></defs></symbol>
+  <symbol id="b-code" viewBox="0 0 24 24"><path fill="#D97757" fill-rule="evenodd" clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></symbol>
+  <symbol id="b-claude" viewBox="0 0 256 257"><path fill="#D97757" d="m50.228 170.321 50.357-28.257.843-2.463-.843-1.361h-2.462l-8.426-.518-28.775-.778-24.952-1.037-24.175-1.296-6.092-1.297L0 125.796l.583-3.759 5.12-3.434 7.324.648 16.202 1.101 24.304 1.685 17.629 1.037 26.118 2.722h4.148l.583-1.685-1.426-1.037-1.101-1.037-25.147-17.045-27.22-18.017-14.258-10.37-7.713-5.25-3.888-4.925-1.685-10.758 7-7.713 9.397.649 2.398.648 9.527 7.323 20.35 15.75L94.817 91.9l3.889 3.24 1.555-1.102.195-.777-1.75-2.917-14.453-26.118-15.425-26.572-6.87-11.018-1.814-6.61c-.648-2.723-1.102-4.991-1.102-7.778l7.972-10.823L71.42 0 82.05 1.426l4.472 3.888 6.61 15.101 10.694 23.786 16.591 32.34 4.861 9.592 2.592 8.879.973 2.722h1.685v-1.556l1.36-18.211 2.528-22.36 2.463-28.776.843-8.1 4.018-9.722 7.971-5.25 6.222 2.981 5.12 7.324-.713 4.73-3.046 19.768-5.962 30.98-3.889 20.739h2.268l2.593-2.593 10.499-13.934 17.628-22.036 7.778-8.749 9.073-9.657 5.833-4.601h11.018l8.1 12.055-3.628 12.443-11.342 14.388-9.398 12.184-13.48 18.147-8.426 14.518.778 1.166 2.01-.194 30.46-6.481 16.462-2.982 19.637-3.37 8.88 4.148.971 4.213-3.5 8.62-20.998 5.184-24.628 4.926-36.682 8.685-.454.324.519.648 16.526 1.555 7.065.389h17.304l32.21 2.398 8.426 5.574 5.055 6.805-.843 5.184-12.962 6.611-17.498-4.148-40.83-9.721-14-3.5h-1.944v1.167l11.666 11.406 21.387 19.314 26.767 24.887 1.36 6.157-3.434 4.86-3.63-.518-23.526-17.693-9.073-7.972-20.545-17.304h-1.36v1.814l4.73 6.935 25.017 37.59 1.296 11.536-1.814 3.76-6.481 2.268-7.13-1.297-14.647-20.544-15.1-23.138-12.185-20.739-1.49.843-7.194 77.448-3.37 3.953-7.778 2.981-6.48-4.925-3.436-7.972 3.435-15.749 4.148-20.544 3.37-16.333 3.046-20.285 1.815-6.74-.13-.454-1.49.194-15.295 20.999-23.267 31.433-18.406 19.702-4.407 1.75-7.648-3.954.713-7.064 4.277-6.286 25.47-32.405 15.36-20.092 9.917-11.6-.065-1.686h-.583L44.07 198.125l-12.055 1.555-5.185-4.86.648-7.972 2.463-2.593 20.35-13.999-.064.065Z"/></symbol>
+  <symbol id="b-codex" viewBox="0 0 24 24"><path fill="#fff" fill-rule="evenodd" clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></symbol>
+  <symbol id="b-cursor" viewBox="0 0 466.73 532.09"><path fill="#edecec" d="M457.43,125.94L244.42,2.96c-6.84-3.95-15.28-3.95-22.12,0L9.3,125.94c-5.75,3.32-9.3,9.46-9.3,16.11v247.99c0,6.65,3.55,12.79,9.3,16.11l213.01,122.98c6.84,3.95,15.28,3.95,22.12,0l213.01-122.98c5.75-3.32,9.3-9.46,9.3-16.11v-247.99c0-6.65-3.55-12.79-9.3-16.11h-.01ZM444.05,151.99l-205.63,356.16c-1.39,2.4-5.06,1.42-5.06-1.36v-233.21c0-4.66-2.49-8.97-6.53-11.31L24.87,145.67c-2.4-1.39-1.42-5.06,1.36-5.06h411.26c5.84,0,9.49,6.33,6.57,11.39h-.01Z"/></symbol>
 </svg>
 
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>go-anything</a>
     <nav aria-label="Main">
+      <a href="#proof">Proof</a>
       <a href="#how">How it works</a>
-      <a href="#replay">Try it</a>
       <a href="#compare">Compare</a>
-      <a href="#start">Get started</a>
       <a href="reference.html">Docs</a>
     </nav>
-    <a class="btn" href="https://github.com/tahmidbintaslim/go-anything"><svg aria-hidden="true"><use href="#i-gh"/></svg>Star on GitHub</a>
+    <div class="acts">
+      <a class="btn gh" href="https://github.com/tahmidbintaslim/go-anything"><svg aria-hidden="true"><use href="#i-gh"/></svg><span>Star on GitHub</span></a>
+      <a class="btn solid" href="install.html">Install</a>
+    </div>
   </div>
 </header>
 
 <main>
-  <div class="hero wrap">
-    <p class="version"><b>v0.2.0</b>Open source, MIT, one static binary</p>
-    <h1>Port your app to Go. <span class="soft">Ship only what matches.</span></h1>
-    <p class="lede">Record your app's real traffic. Your coding agent writes the Go, one route at a time.
-      <code>verify</code> passes a route only when it answers exactly like the original.</p>
-    <div class="cmd"><span aria-hidden="true">$</span><pre>go run github.com/<wbr>tahmidbintaslim/<wbr><span class="nb">go-anything@latest</span> demo</pre><button type="button" class="btn copy">Copy</button></div>
-    <p class="cmd-note">Runs the whole loop on a small built-in app in a few seconds. Nothing to install, only Go.</p>
-    <div class="cta-row">
-      <a class="btn solid" href="#start">Port your app</a>
-      <a class="btn" href="#compare">Compare with other tools</a>
-    </div>
-
-    <!-- Written in its finished state, so it reads right with no script and with reduced motion.
-         Every number and output line comes from verify runs against examples/todos. -->
-    <figure class="window" id="panel" aria-label="An Express app moving to Go one route at a time. Requests enter the Go front door; seven of nine routes are answered by Go, two are still proxied to Express, and all 14 recorded requests match.">
-      <div class="win-bar"><span>todos-api<span class="sub"> · Express 4 to Go</span></span>
-        <span class="status"><span class="meter" aria-hidden="true"><i id="meter"></i></span><span id="count" class="num">7 of 9<span class="sub"> routes in Go</span></span><button type="button" class="pause" id="pause" hidden>Pause</button></span></div>
-      <ol class="board" id="board">
-        <li data-by="go"><span class="route"><span class="m">GET</span><span class="path">/</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side go">Go</span><span class="n">1/1</span></li>
-        <li data-by="go"><span class="route"><span class="m">GET</span><span class="path">/api/todos</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side go">Go</span><span class="n">2/2</span></li>
-        <li data-by="go"><span class="route"><span class="m">GET</span><span class="path">/api/todos/{id}</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side go">Go</span><span class="n">4/4</span></li>
-        <li data-by="go"><span class="route"><span class="m">POST</span><span class="path">/api/todos</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side go">Go</span><span class="n">2/2</span></li>
-        <li data-by="go"><span class="route"><span class="m">POST</span><span class="path">/login</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"><svg aria-hidden="true"><use href="#mark"/></svg></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side go">Go</span><span class="n">1/1</span></li>
-        <li data-by="legacy"><span class="route"><span class="m">GET</span><span class="path">/me</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side">Express</span><span class="n">1/1</span></li>
-        <li data-by="go"><span class="route"><span class="m">GET</span><span class="path">/old-todos</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side go">Go</span><span class="n">1/1</span></li>
-        <li data-by="legacy"><span class="route"><span class="m">GET</span><span class="path">/logo.png</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side">Express</span><span class="n">1/1</span></li>
-        <li data-by="go"><span class="route"><span class="m">GET</span><span class="path">/stats</span></span><span class="lane in" aria-hidden="true"><i></i></span><span class="d" aria-hidden="true"></span><span class="lane out" aria-hidden="true"><i></i></span><span class="side go">Go</span><span class="n">1/1</span></li>
-      </ol>
-      <pre class="out-log" id="out"><span class="t-dim">$ go-anything verify --target http://localhost:8080</span>
-<span class="t-ok">14/14 fixtures matched</span>
-7 of 9 routes answered by Go
-<span class="t-dim">Two routes to go. The app has been live behind the front door the whole time.</span></pre>
-    </figure>
-  </div>
-
-  <section id="how">
+  <section class="hero">
     <div class="wrap">
-      <h2>Move one route at a time. <span class="soft">The old app keeps serving the rest.</span></h2>
-      <div class="story-wrap" id="story">
-        <ol class="story">
-          <li><h3>Record what the old app answers</h3><p>Browse your app through a local proxy, or point your test suite at it. Every request and its exact answer is saved to a file. Passwords, tokens and cookies are saved as <code>REDACTED</code>.</p><div class="term"><div class="win-bar">go-anything record</div><pre><span style="--i:0"><span class="t-dim">$ go-anything record --target http://localhost:8000</span></span>
-<span style="--i:1">open http://127.0.0.1:9000 and use your app as normal</span>
-<span style="--i:2">000001  200  GET "/"</span>
-<span style="--i:3">000002  200  GET "/api/todos"</span>
-<span style="--i:4">000003  200  GET "/api/todos/1"</span>
-<span style="--i:5">000004  201  POST "/api/todos"</span>
-<span style="--i:6">000005  200  POST "/login"</span>
-<span style="--i:7">000006  301  GET "/old-todos"</span>
-<span style="--i:8">000007  200  GET "/stats"</span></pre><div class="cells" aria-hidden="true"><i class="rec"></i><i class="rec"></i><i class="rec"></i><i class="rec"></i><i class="rec"></i><i class="rec"></i><i class="rec"></i><i class="rec"></i><i class="rec"></i><span>9 routes recorded</span></div></div></li>
-          <li><h3>Put a Go front door in front</h3><p><code>init</code> writes a small Go server. Routes you port run in Go and everything else goes to the old app, so you can deploy it before you port anything.</p><div class="term"><div class="win-bar">go-anything init</div><pre><span style="--i:0"><span class="t-dim">$ go-anything init --legacy http://localhost:8000</span></span>
-<span style="--i:1">Created a Go front door in .</span>
-<span style="--i:2"><span class="t-dim">$ go build -o app . &amp;&amp; ./app</span></span>
-<span style="--i:3">listening on :8080, legacy app at http://localhost:8000</span>
-<span style="--i:4"><span class="t-dim">$ go-anything verify --target http://localhost:8080</span></span>
-<span style="--i:5"><span class="t-ok">14/14 fixtures matched</span></span>
-<span style="--i:6">0 of 9 routes answered by Go</span></pre><div class="cells" aria-hidden="true"><i class="leg"></i><i class="leg"></i><i class="leg"></i><i class="leg"></i><i class="leg"></i><i class="leg"></i><i class="leg"></i><i class="leg"></i><i class="leg"></i><span>all 9 still on Express</span></div></div></li>
-          <li><h3>Port a route, and catch what changed</h3><p>You or your coding agent write the Go for one route. This port renamed a JSON field. It compiles and returns 200, and <code>verify</code> still stops it and names the field.</p><div class="term"><div class="win-bar">go-anything verify</div><pre><span style="--i:0"><span class="t-dim">$ go-anything verify --target http://localhost:8080</span></span>
-<span style="--i:1"><span class="t-bad">FAIL GET /api/todos/1</span>  (000004-GET-api-todos-1)</span>
-<span style="--i:2">  body.completed: unexpected (got false)</span>
-<span style="--i:3">  body.done: missing (expected false)</span>
-<span style="--i:4"></span>
-<span style="--i:5"><span class="t-bad">FAIL  GET    /api/todos/{id}    1/4</span>    Go</span>
-<span style="--i:6"></span>
-<span style="--i:7">11/14 fixtures matched</span>
-<span style="--i:8"><span class="t-dim">exit 1</span></span></pre><div class="cells" aria-hidden="true"><i class="go"></i><i class="go"></i><i class="bad"></i><i class="go"></i><i class="go"></i><i class="leg"></i><i class="go"></i><i class="leg"></i><i class="leg"></i><span>1 route fails</span></div></div></li>
-          <li><h3>Ship it, then take the next route</h3><p>Fix the field and the route passes. Go answers it from now on, and the exit code tells your CI or your agent to move on. When every route is in Go, switch the old app off.</p><div class="term"><div class="win-bar">go-anything verify</div><pre><span style="--i:0"><span class="t-dim">$ go-anything verify --target http://localhost:8080</span></span>
-<span style="--i:1"><span class="t-ok">ok</span>    GET    /                  1/1    Go</span>
-<span style="--i:2"><span class="t-ok">ok</span>    GET    /api/todos         2/2    Go</span>
-<span style="--i:3"><span class="t-ok">ok</span>    GET    /api/todos/{id}    4/4    Go</span>
-<span style="--i:4"><span class="t-ok">ok</span>    POST   /api/todos         2/2    Go</span>
-<span style="--i:5"><span class="t-ok">ok</span>    POST   /login             1/1    Go</span>
-<span style="--i:6"><span class="t-ok">ok</span>    GET    /me                1/1    legacy</span>
-<span style="--i:7"><span class="t-ok">ok</span>    GET    /old-todos         1/1    Go</span>
-<span style="--i:8"><span class="t-dim">...</span></span>
-<span style="--i:9"><span class="t-ok">14/14 fixtures matched</span>, <span class="t-dim">exit 0</span></span></pre><div class="cells" aria-hidden="true"><i class="go"></i><i class="go"></i><i class="go"></i><i class="go"></i><i class="go"></i><i class="leg"></i><i class="go"></i><i class="leg"></i><i class="go"></i><span>7 in Go, 2 on Express</span></div></div></li>
-        </ol>
-        <div class="stage" aria-hidden="true"></div>
+      <div>
+        <h1>Move your app to Go. <span class="soft">Keep every answer the same.</span></h1>
+        <p class="lede">Your coding agent writes the Go, one route at a time. <span class="keep">go-anything</span> replays real requests and passes a route only when it answers like your old app.</p>
+        <ul class="add" aria-label="Add go-anything to your coding agent">
+        <li><a href="claude-cli://open?q=Set%20up%20go-anything%20for%20me.%20Run%20%60claude%20plugin%20marketplace%20add%20tahmidbintaslim%2Fgo-anything%60%20and%20%60claude%20plugin%20install%20go-anything%40go-anything%60%2C%20then%20read%20its%20skill%20at%20https%3A%2F%2Fgithub.com%2Ftahmidbintaslim%2Fgo-anything%2Fblob%2Fmain%2Fplugins%2Fgo-anything%2Fskills%2Fgo-anything%2FSKILL.md%20.%20Then%20ask%20me%20which%20app%20to%20port%20and%20how%20it%20runs%20locally%2C%20and%20port%20the%20first%20route%20with%20it."><svg aria-hidden="true"><use href="#b-code"/></svg>Claude Code</a></li>
+        <li><a href="claude://code/new?q=Set%20up%20go-anything%20for%20me.%20Read%20its%20skill%20at%20https%3A%2F%2Fgithub.com%2Ftahmidbintaslim%2Fgo-anything%2Fblob%2Fmain%2Fplugins%2Fgo-anything%2Fskills%2Fgo-anything%2FSKILL.md%20and%20follow%20the%20setup%20steps.%20Then%20ask%20me%20which%20app%20to%20port%20and%20how%20it%20runs%20locally%2C%20and%20port%20the%20first%20route%20with%20it."><svg aria-hidden="true"><use href="#b-claude"/></svg>Claude Desktop</a></li>
+        <li><a href="codex://new?prompt=Set%20up%20go-anything%20for%20me.%20Run%20%60codex%20plugin%20marketplace%20add%20tahmidbintaslim%2Fgo-anything%60%20and%20%60codex%20plugin%20add%20go-anything%40go-anything%60%2C%20then%20read%20its%20skill%20at%20https%3A%2F%2Fgithub.com%2Ftahmidbintaslim%2Fgo-anything%2Fblob%2Fmain%2Fplugins%2Fgo-anything%2Fskills%2Fgo-anything%2FSKILL.md%20.%20Then%20ask%20me%20which%20app%20to%20port%20and%20how%20it%20runs%20locally%2C%20and%20port%20the%20first%20route%20with%20it."><svg aria-hidden="true"><use href="#b-codex"/></svg>Codex</a></li>
+        <li><a href="cursor://anysphere.cursor-deeplink/prompt?text=Set%20up%20go-anything%20for%20me.%20Read%20its%20skill%20at%20https%3A%2F%2Fgithub.com%2Ftahmidbintaslim%2Fgo-anything%2Fblob%2Fmain%2Fplugins%2Fgo-anything%2Fskills%2Fgo-anything%2FSKILL.md%20and%20follow%20the%20setup%20steps.%20Then%20ask%20me%20which%20app%20to%20port%20and%20how%20it%20runs%20locally%2C%20and%20port%20the%20first%20route%20with%20it."><svg aria-hidden="true"><use href="#b-cursor"/></svg>Cursor</a></li>
+        </ul>
+        <p class="add-note">Opens with the setup request typed in. You press Enter. Prefer a terminal? <a href="install.html">Install it by hand</a>.</p>
       </div>
+      <figure class="window" id="race" aria-label="json-server and its Go port answering GET /posts/1 for three seconds, at the speed we measured. json-server answers 19,059 requests, the Go port 171,711. All 174 recorded requests match.">
+        <div class="win-bar"><span>3 seconds of requests, at measured speed</span><button type="button" class="again">Replay</button></div>
+        <div class="race" aria-hidden="true">
+          <div class="lane"><span>json-server on Node</span><b data-n="19059">19,059</b><i></i></div>
+          <div class="lane g"><span>The same server in Go</span><b data-n="171711">171,711</b><i></i></div>
+        </div>
+        <div class="match" aria-hidden="true">
+          <div class="cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <p class="now"><span id="line">GET /posts?_sort=views&amp;_order=desc</span><span><span id="count">174</span> of 174 match</span></p>
+        </div>
+      </figure>
     </div>
   </section>
 
-  <section id="replay" class="band">
+  <section id="proof" class="band">
     <div class="wrap">
-      <h2>Strict where a client would notice. <span class="soft">Relaxed where it wouldn't.</span></h2>
-      <p class="intro">Every recorded request is replayed against the Go port and compared field by field.</p>
-      <dl class="spec">
-        <div><dt>Status and redirects</dt><dd>Status, Content-Type and redirects. A redirect to the app's own absolute URL matches a relative one.</dd></div>
-        <div><dt>JSON by structure</dt><dd>Key order and whitespace don't matter. Numbers compare by exact value.</dd></div>
-        <div><dt>Bytes for everything else</dt><dd>Text and binary bodies compare byte for byte, showing the first difference.</dd></div>
-        <div><dt>Writes in order</dt><dd>A POST then a GET checks real state, in the order it was recorded.</dd></div>
-        <div><dt>Secrets stay secret</dt><dd>REDACTED matches any value, so tokens never land in fixtures.</dd></div>
-        <div><dt>One run, every failure</dt><dd>Every mismatch in one pass, and exit code 1 if any.</dd></div>
-      </dl>
-      <p class="wont"><b>It won't:</b>prove traffic you never recorded, reset your database, or check emails, queues and other side effects.</p>
+      <h2>One real npm package, before and after. <span class="soft">json-server, 300,000 downloads a week.</span></h2>
+      <table class="ba">
+        <thead><tr><td></td><th scope="col"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#5FA04E" d="M12 1.5 21.1 6.75v10.5L12 22.5l-9.1-5.25V6.75z"/></svg>json-server</th><th scope="col"><svg class="icon" aria-hidden="true"><use href="#mark"/></svg>Go port</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Read one record</th><td>6,353<small>a second</small><i style="--w:11.1%"></i></td><td>57,237<small>a second</small><i style="--w:100%"></i></td></tr>
+          <tr><th scope="row">Filter and sort 1,000</th><td>866<small>a second</small><i style="--w:10.6%"></i></td><td>8,205<small>a second</small><i style="--w:100%"></i></td></tr>
+          <tr><th scope="row">Memory after load</th><td>182<small>MB</small><i style="--w:100%"></i></td><td>17<small>MB</small><i style="--w:9.3%"></i></td></tr>
+          <tr><th scope="row">First answer after start</th><td>169<small>ms</small><i style="--w:100%"></i></td><td>14<small>ms</small><i style="--w:8.3%"></i></td></tr>
+          <tr><th scope="row">Save a record</th><td>1,128<small>a second</small><i style="--w:83.4%"></i></td><td>1,353<small>a second</small><i style="--w:100%"></i></td></tr>
+        </tbody>
+      </table>
+      <p class="after">Saving barely gains: both versions rewrite the whole file each time, and on a single core Node is faster at it. An app that waits on a database will also see a smaller gap. <a href="https://github.com/tahmidbintaslim/go-anything/tree/main/examples/json-server">See the code and every number</a></p>
+    </div>
+  </section>
 
-      <div class="try">
-        <h3>Try it on recorded requests</h3>
-        <p>Real requests recorded from the example Express app, and the real answers of two Go ports. In the buggy
-          port one JSON field was renamed. Pick a request and see what <code>verify</code> says.</p>
-        <div class="proof">
-          <div class="reqs" id="reqs" role="group" aria-label="Recorded request"></div>
-          <div>
-            <div class="proof-top">
-              <p class="reqline" id="reqline">GET /api/todos/1</p>
-              <div class="switch" role="group" aria-label="Which Go port">
-                <button type="button" data-port="fixed" aria-pressed="true">Fixed port</button>
-                <button type="button" data-port="buggy" aria-pressed="false">Buggy port</button>
-              </div>
-            </div>
-            <div class="pair">
-              <div class="resp panel"><h3>Recorded from Express <span id="wantStatus"></span></h3><pre id="want"><span class="meta">200 · application/json; charset=utf-8</span>
+  <section id="how">
+    <div class="wrap">
+      <h2>Record, port, verify. <span class="soft">Your old app keeps running the whole time.</span></h2>
+      <ol class="steps">
+        <li>
+          <div><h3>Use your app once</h3><p>Click around or run your tests through the recorder. Every request and answer is saved on your machine.</p></div>
+          <pre class="out"><span class="ok">200</span>  <b>GET /api/books</b>
+<span class="ok">200</span>  <b>GET /api/books/1</b>
+<span class="ok">404</span>  <b>GET /api/books/9</b>
+<span class="ok">303</span>  <b>POST /login</b>
+<span class="ok">200</span>  <b>GET /account</b></pre>
+        </li>
+        <li>
+          <div><h3>Your agent ports one route</h3><p>The new Go app sits in front. Routes you haven't ported yet still go to the old app, so nothing breaks.</p></div>
+          <ul class="routes">
+            <li>/api/books<span class="side">Old app</span></li>
+            <li>/api/books/{id}<span class="side go">Go</span></li>
+            <li>/login<span class="side">Old app</span></li>
+            <li>/account<span class="side">Old app</span></li>
+          </ul>
+        </li>
+        <li>
+          <div><h3>See exactly what is wrong</h3><p>Every difference is listed by name. The agent fixes it and runs the check again.</p>
+            <div class="seg" role="group" aria-label="Port to check"><button type="button" data-port="bad" aria-pressed="true">Renamed a field</button><button type="button" data-port="ok" aria-pressed="false">Fixed</button></div></div>
+          <pre class="out" id="verify" aria-live="polite"><span class="bad">FAIL</span> <b>GET /api/books/1</b>
+  body.cost: unexpected (got 39.99)
+  body.price: missing (expected 39.99)
 
-{
-  "created_at": "<span class="mask">2026-11-22T04:28:10.992Z</span>",
-  "done": false,
-  "id": 1,
-  "title": "buy milk"
-}</pre></div>
-              <div class="resp panel"><h3>Go port answered <span id="goStatus"></span></h3><pre id="got"><span class="meta">200 · application/json; charset=utf-8</span>
-
-{
-  "created_at": "<span class="mask">2026-11-23T01:23:44.764Z</span>",
-  "done": false,
-  "id": 1,
-  "title": "buy milk"
-}</pre></div>
-            </div>
-            <div class="verdict" id="verdict" aria-live="polite"><span class="dim">$ go-anything verify --target http://localhost:8080</span>
-<span class="ok">ok</span>    GET    /api/todos/{id}    Go
-
-<span class="dim">whole recording: 14/14 fixtures matched, exit 0</span></div>
-            <div class="legend">
-              <span><i style="background:rgba(255,255,255,.08)"></i>Masked: ids and timestamps change every run</span>
-              <span><i style="background:rgba(242,112,94,.3)"></i>Mismatch</span>
-              <span><code>REDACTED</code> is a secret and matches any value</span>
-            </div>
-          </div>
-        </div>
-      </div>
+4/5 fixtures matched</pre>
+        </li>
+      </ol>
     </div>
   </section>
 
   <section id="compare">
     <div class="wrap">
       <h2>How it compares. <span class="soft">And when to pick something else.</span></h2>
-      <p class="intro">These three also replay real traffic, and each does something <span class="nb">go-anything</span> doesn't.</p>
-      <div class="switch vs-pick" role="group" aria-label="Compare go-anything with">
-        <button type="button" data-vs="1" aria-pressed="true">Keploy</button>
-        <button type="button" data-vs="2" aria-pressed="false">Diffy</button>
-        <button type="button" data-vs="3" aria-pressed="false">GoReplay</button>
+      <div class="seg vs-pick" role="group" aria-label="Compare go-anything with">
+        <button type="button" data-vs="1" aria-pressed="true">Rust Anything</button><button type="button" data-vs="2" aria-pressed="false">Keploy</button><button type="button" data-vs="3" aria-pressed="false">Diffy</button><button type="button" data-vs="4" aria-pressed="false">GoReplay</button>
       </div>
       <div class="vs-scroll">
       <table class="vs" data-vs="1">
-        <thead><tr><td></td><th scope="col" class="us">go-anything</th><th scope="col"><a href="https://github.com/keploy/keploy">Keploy</a></th><th scope="col"><a href="https://github.com/opendiffy/diffy">Diffy</a></th><th scope="col"><a href="https://github.com/probelabs/goreplay">GoReplay</a></th></tr></thead>
+        <thead><tr><td></td><th scope="col" class="us"><svg aria-hidden="true"><use href="#mark"/></svg>go-anything</th><th scope="col"><a href="https://github.com/erkamyaman/rust-anything"><img src="vs-rust.png" width="40" height="40" alt="" loading="lazy">Rust Anything</a></th><th scope="col"><a href="https://github.com/keploy/keploy"><img src="vs-keploy.png" width="40" height="40" alt="" loading="lazy">Keploy</a></th><th scope="col"><a href="https://github.com/opendiffy/diffy"><img src="vs-diffy.png" width="40" height="40" alt="" loading="lazy">Diffy</a></th><th scope="col"><a href="https://github.com/probelabs/goreplay"><img src="vs-goreplay.png" width="40" height="40" alt="" loading="lazy">GoReplay</a></th></tr></thead>
         <tbody>
-          <tr><th scope="row">Made for</th><td class="us">Porting an app to Go, one route at a time</td><td>Regression tests made from recorded traffic</td><td>Comparing two versions of a service on live requests</td><td>Replaying live traffic for load tests and shadowing</td></tr>
-          <tr><th scope="row">How it listens</th><td class="us">A proxy on your machine</td><td>eBPF on Linux, user-space hooks on macOS and Windows</td><td>A proxy in front of three running copies of your service</td><td>Captures packets on the network interface</td></tr>
-          <tr><th scope="row">Compares answers</th><td class="us">Yes, with the recording</td><td>Yes, with the recording</td><td>Yes, new version against two copies of the old one</td><td>Only with middleware you write</td></tr>
-          <tr><th scope="row">Runs the port next to the old app</th><td class="us">Yes, <code>init</code> writes the Go front door</td><td>No</td><td>No</td><td>No</td></tr>
-          <tr><th scope="row">Fields that change every run</th><td class="us">UUIDs and timestamps are masked, you add the rest</td><td>Finds them by replaying once</td><td>Finds them by comparing the two old copies</td><td>Up to your middleware</td></tr>
-          <tr><th scope="row">Fakes the database</th><td class="us">No, reset it between runs</td><td>Yes, records and mocks database and API calls</td><td>No</td><td>No</td></tr>
-          <tr><th scope="row">Licence</th><td class="us">MIT</td><td>Apache 2.0 source. The default CLI signs in to a free account</td><td>CC BY-NC-ND, no commercial use</td><td>LGPL 3.0, with a paid Pro version</td></tr>
-          <tr><th scope="row">Pick it when</th><td class="us">You are leaving a stack and need proof for each route</td><td>You keep the stack and want tests without a live database</td><td>You can run three copies and send them real traffic</td><td>You need production load on a test server</td></tr>
+          <tr><th scope="row">Moves your app to</th><td class="us">Go</td><td>Rust</td><td>Nothing. It writes tests</td><td>Nothing. It compares versions</td><td>Nothing. It replays traffic</td></tr>
+          <tr><th scope="row">Checks the answers</th><td class="us">Against your recording</td><td>Against the original</td><td>Against your recording</td><td>New version against two old copies</td><td>Only with middleware you write</td></tr>
+          <tr><th scope="row">Old app runs behind the port</th><td class="us">Yes</td><td>Yes</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr><th scope="row">Needs</th><td class="us">Your app running locally</td><td>Your app and a Rust toolchain</td><td>Linux eBPF, or hooks on macOS and Windows</td><td>Three running copies</td><td>Access to the network interface</td></tr>
+          <tr><th scope="row">Price</th><td class="us">Free, MIT</td><td>Free, MIT. Pro from $9 a month</td><td>Open source, account for the default CLI</td><td>Free, no commercial use</td><td>Open source, paid Pro</td></tr>
+          <tr><th scope="row">Pick it when</th><td class="us">You want your web app or API in Go</td><td>You want Rust, or you are porting a library or CLI</td><td>You keep your stack and want tests with a fake database</td><td>You can send real traffic to three copies</td><td>You need production load on a test server</td></tr>
         </tbody>
       </table>
       </div>
-      <p class="vs-note">Read from each project's own docs and licence on 29 December 2026. Something out of date?
-        <a href="https://github.com/tahmidbintaslim/go-anything/issues/new">Tell us and we'll fix it</a>.</p>
+      <p class="vs-note">From each project's own docs, 30 December 2026. Something out of date? <a href="https://github.com/tahmidbintaslim/go-anything/issues/new">Tell us</a>.</p>
     </div>
   </section>
 
-  <section id="agents" class="band">
-    <div class="wrap split">
+  <section class="last">
+    <div class="wrap">
+      <div><h2>See it work first. <span class="soft">No app needed.</span></h2></div>
       <div>
-        <h2>Your agent writes the Go. <span class="soft">verify decides when it's done.</span></h2>
-        <p class="intro"><code>init</code> writes the porting loop into CLAUDE.md, AGENTS.md and .cursorrules, so any agent follows the same rules.</p>
-        <ul class="agents"><li>Claude Code</li><li>Codex</li><li>Cursor</li><li>Any shell agent</li></ul>
-      </div>
-      <figure class="window file" aria-label="Excerpt of the AGENTS.md file that init writes">
-        <div class="win-bar">AGENTS.md · written by go-anything init · excerpt</div>
-<pre tabindex="0"><span class="h">## The loop</span>
-1. Pick ONE route that is not ported yet.
-2. Port it to Go: register it in routes.go.
-3. Build and start the front door.
-4. <span class="h">go-anything verify --only /that/route --ported</span>
-5. Do not start another route until verify exits 0.
-
-<span class="h">## Rules</span>
-- Never edit fixtures to make verify pass.
-- Writes replay in recorded order.
-- Secrets in fixtures read REDACTED.</pre>
-      </figure>
-    </div>
-  </section>
-
-  <section id="numbers">
-    <div class="wrap">
-      <div class="split">
-        <div>
-          <h2>Same answers. <span class="soft">Less machine.</span></h2>
-          <p class="intro">The example todos API, before and after, on the same 4-CPU machine. Data is kept in memory, so an app that waits on a database will see a smaller gap.
-            <a href="https://github.com/tahmidbintaslim/go-anything/tree/main/examples/todos">How it was measured</a></p>
-        </div>
-        <ul class="bars" id="bars">
-          <li class="g"><span>Go port</span><b>57,432 req/s</b><span class="track"><i style="--w:100%"></i></span></li>
-          <li><span>Express, cluster of 4</span><b>19,978 req/s</b><span class="track"><i style="--w:34.8%"></i></span></li>
-          <li><span>Express, one process</span><b>7,061 req/s</b><span class="track"><i style="--w:12.3%"></i></span></li>
-        </ul>
-      </div>
-      <div class="stacks"><p>Recorded and replayed end to end on</p><ul><li>Express</li><li>Django</li><li>PHP</li><li>WEBrick</li><li>http.server</li></ul>
-        <a href="https://github.com/tahmidbintaslim/go-anything#results">See every result</a></div>
-    </div>
-  </section>
-
-  <section id="start" class="band">
-    <div class="wrap">
-      <h2>Start with your own app. <span class="soft">First result in four steps.</span></h2>
-      <ol class="run">
-        <li><div><h3>Install</h3><p>Go 1.24.7 or newer, or a ready-made binary for macOS, Linux and Windows.</p></div>
-          <div>
-      <div class="seg" role="tablist" aria-label="Install method">
-        <button role="tab" id="i-go" aria-selected="true" aria-controls="ip-go">Go</button>
-        <button role="tab" id="i-bin" aria-selected="false" aria-controls="ip-bin" tabindex="-1">Binary</button>
-        <button role="tab" id="i-claude" aria-selected="false" aria-controls="ip-claude" tabindex="-1">Claude Code</button>
-        <button role="tab" id="i-codex" aria-selected="false" aria-controls="ip-codex" tabindex="-1">Codex</button>
-        <button role="tab" id="i-other" aria-selected="false" aria-controls="ip-other" tabindex="-1">Cursor</button>
-      </div>
-      <div class="install">
-        <div role="tabpanel" id="ip-go" aria-labelledby="i-go" data-label="Go">
-          <div class="cmd"><span aria-hidden="true">$</span><pre>go install github.com/<wbr>tahmidbintaslim/<wbr><span class="nb">go-anything@latest</span></pre><button type="button" class="btn copy">Copy</button></div>
-          <p class="hint">Shell can't find <code>go-anything</code>? Add <code>$(go env GOPATH)/bin</code> to your <code>PATH</code>.</p>
-        </div>
-        <div role="tabpanel" id="ip-bin" aria-labelledby="i-bin" data-label="Binary">
-          <p>Download the archive for macOS, Linux or Windows (Intel or ARM) from the
-            <a href="https://github.com/tahmidbintaslim/go-anything/releases/latest">latest release</a>, check it
-            against <code>checksums.txt</code>, and put <code>go-anything</code> on your <code>PATH</code>.</p>
-        </div>
-        <div role="tabpanel" id="ip-claude" aria-labelledby="i-claude" data-label="Claude Code">
-          <div class="cmd"><span aria-hidden="true">$</span><pre>claude plugin marketplace add tahmidbintaslim/go-anything
-claude plugin install go-anything@go-anything</pre><button type="button" class="btn copy">Copy</button></div>
-        </div>
-        <div role="tabpanel" id="ip-codex" aria-labelledby="i-codex" data-label="Codex">
-          <div class="cmd"><span aria-hidden="true">$</span><pre>codex plugin marketplace add tahmidbintaslim/<wbr><span class="nb">go-anything</span></pre><button type="button" class="btn copy">Copy</button></div>
-        </div>
-        <div role="tabpanel" id="ip-other" aria-labelledby="i-other" data-label="Cursor">
-          <div class="cmd"><span aria-hidden="true">$</span><pre>go-anything init --legacy http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div>
-        </div>
-      </div>
-          </div></li>
-        <li><div><h3>Create the front door</h3><p>In an empty folder, with your app's local address.</p></div>
-          <div><div class="cmd"><span aria-hidden="true">$</span><pre>mkdir goapp &amp;&amp; cd goapp
-go-anything init --legacy http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div></div></li>
-        <li><div><h3>Record</h3><p>Start this, open <code>http://127.0.0.1:9000</code> and use your app as normal. Press Ctrl-C when you are done.</p></div>
-          <div><div class="cmd"><span aria-hidden="true">$</span><pre>go-anything record --target http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div><p class="hint">Use a local or staging copy. Recordings stay on your machine.</p></div></li>
-        <li><div><h3>Check the recording</h3><p>The old app has to match its own recording first. Then ask your agent to port one route: the rules are already in the folder.</p></div>
-          <div><div class="cmd"><span aria-hidden="true">$</span><pre>go-anything verify --target http://localhost:8000</pre><button type="button" class="btn copy">Copy</button></div><p class="hint">Reset the app's data first if you recorded any writes.</p></div></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="close">
-    <div class="wrap">
-      <svg class="mark" aria-hidden="true"><use href="#mark"/></svg>
-      <h2>Stop asking if the rewrite is the same. <span class="soft">Replay it.</span></h2>
-      <div class="cta-row">
-        <a class="btn solid" href="reference.html">Read the docs</a>
-        <a class="btn" href="https://github.com/tahmidbintaslim/go-anything"><svg aria-hidden="true"><use href="#i-gh"/></svg>Star on GitHub</a>
+        <div class="cmd"><span aria-hidden="true">$</span><pre>go run github.com/tahmidbintaslim/<wbr><span class="nb">go-anything@latest</span> demo</pre><button type="button" class="btn copy">Copy</button></div>
+        <p>Runs the three steps above on a small built-in app. No Go? <a href="install.html#terminal">Download the binary</a>.</p>
       </div>
     </div>
   </section>
@@ -618,8 +358,8 @@ go-anything init --legacy http://localhost:8000</pre><button type="button" class
   <div class="wrap">
     <p><svg aria-hidden="true"><use href="#mark"/></svg>go-anything · MIT · Built by Tahmid Rafi</p>
     <nav aria-label="Footer">
+      <a href="install.html">Install</a>
       <a href="reference.html">Reference</a>
-      <a href="https://github.com/tahmidbintaslim/go-anything#numbers">Benchmarks</a>
       <a href="privacy.html">Privacy</a>
       <a href="llms.txt">llms.txt</a>
       <a href="https://github.com/tahmidbintaslim/go-anything/releases">Releases</a>
@@ -629,170 +369,53 @@ go-anything init --legacy http://localhost:8000</pre><button type="button" class
 </footer>
 
 <script>
-// Real recorded requests and real Go responses from examples/todos (inserted by build.py).
-const PROOF = [{"label":"Read one todo","line":"GET /api/todos/1","reqBody":"","want":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"id\":1,\"title\":\"buy milk\",\"done\":false,\"created_at\":\"2026-11-22T04:28:10.992Z\"}"},"go":{"fixed":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"id\":1,\"title\":\"buy milk\",\"done\":false,\"created_at\":\"2026-11-23T01:23:44.764Z\"}\n"},"buggy":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"id\":1,\"title\":\"buy milk\",\"completed\":false,\"created_at\":\"2026-11-23T01:23:54.882Z\"}\n"}},"fail":["body.completed: unexpected (got false)","body.done: missing (expected false)"]},{"label":"Filter by query","line":"GET /api/todos?done=true","reqBody":"","want":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"count\":1,\"items\":[{\"id\":2,\"title\":\"ship go-anything\",\"done\":true,\"created_at\":\"2026-11-22T04:28:10.992Z\"}],\"request_id\":\"2561697a-1287-485d-bbe6-edeb58010e28\"}"},"go":{"fixed":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"count\":1,\"items\":[{\"id\":2,\"title\":\"ship go-anything\",\"done\":true,\"created_at\":\"2026-11-23T01:23:44.764Z\"}],\"request_id\":\"9fa95160-f24e-4a68-91f5-ad506f59a0f6\"}\n"},"buggy":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"count\":1,\"items\":[{\"id\":2,\"title\":\"ship go-anything\",\"completed\":true,\"created_at\":\"2026-11-23T01:23:54.882Z\"}],\"request_id\":\"14ac39cd-950d-4cf6-af2f-dd1ba25ca1cf\"}\n"}},"fail":["body.items[0].completed: unexpected (got true)","body.items[0].done: missing (expected true)"]},{"label":"Create a todo","line":"POST /api/todos","reqBody":"{\"title\":\"write tests\"}","want":{"status":201,"type":"application/json; charset=utf-8","location":"/api/todos/3","body":"{\"id\":3,\"title\":\"write tests\",\"done\":false,\"created_at\":\"2026-11-22T04:28:12.983Z\"}"},"go":{"fixed":{"status":201,"type":"application/json; charset=utf-8","location":"/api/todos/3","body":"{\"id\":3,\"title\":\"write tests\",\"done\":false,\"created_at\":\"2026-11-23T01:23:45.271Z\"}\n"},"buggy":{"status":201,"type":"application/json; charset=utf-8","location":"/api/todos/3","body":"{\"id\":3,\"title\":\"write tests\",\"completed\":false,\"created_at\":\"2026-11-23T01:23:54.999Z\"}\n"}},"fail":["body.completed: unexpected (got false)","body.done: missing (expected false)"]},{"label":"Reject bad input","line":"POST /api/todos","reqBody":"{}","want":{"status":422,"type":"application/json; charset=utf-8","location":null,"body":"{\"error\":\"title required\"}"},"go":{"fixed":{"status":422,"type":"application/json; charset=utf-8","location":null,"body":"{\"error\":\"title required\"}\n"},"buggy":{"status":422,"type":"application/json; charset=utf-8","location":null,"body":"{\"error\":\"title required\"}\n"}},"fail":[]},{"label":"Redirect","line":"GET /old-todos","reqBody":"","want":{"status":301,"type":"text/plain; charset=utf-8","location":"/api/todos","body":"Moved Permanently. Redirecting to /api/todos"},"go":{"fixed":{"status":301,"type":"text/plain; charset=utf-8","location":"/api/todos","body":"Moved Permanently. Redirecting to /api/todos"},"buggy":{"status":301,"type":"text/plain; charset=utf-8","location":"/api/todos","body":"Moved Permanently. Redirecting to /api/todos"}},"fail":[]},{"label":"Log in","line":"POST /login","reqBody":"password=REDACTED&user=bob","want":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"access_token\":\"REDACTED\",\"user\":\"bob\"}"},"go":{"fixed":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"access_token\":\"a48f3ae5c594149913219ff6af5f7561\",\"user\":\"bob\"}\n"},"buggy":{"status":200,"type":"application/json; charset=utf-8","location":null,"body":"{\"access_token\":\"80e07ecd77301003362d6cc5db4c8b55\",\"user\":\"bob\"}\n"}},"fail":[]}];
 document.documentElement.classList.add('js');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-
-// Tabs with arrow-key support.
-document.querySelectorAll('[role=tablist]').forEach(list => {
-  const tabs = [...list.querySelectorAll('[role=tab]')];
-  const select = t => tabs.forEach(x => {
-    const on = x === t;
-    x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1;
-    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
-  });
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => select(t));
-    t.addEventListener('keydown', e => {
-      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); }
-    });
-  });
-  // Panels ship visible for readers without script.
-  select(tabs.find(t => t.getAttribute('aria-selected') === 'true'));
-});
-
 // Copy buttons copy the <pre> beside them.
 document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = 'Copied'; b.dataset.done = ''; }
-  catch { b.textContent = 'Select to copy'; }
+  const pre = b.previousElementSibling;
+  try { await navigator.clipboard.writeText(pre.textContent); b.textContent = 'Copied'; b.dataset.done = ''; }
+  catch { getSelection().selectAllChildren(pre); b.textContent = 'Selected'; }
   setTimeout(() => { b.textContent = 'Copy'; delete b.dataset.done; }, 1600);
 }));
 
-// The replay demo. Same masks as go-anything's defaults.
-const MASKS = [/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g,
-               /\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:?\d{2})?/g];
-const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object'
-  ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sortKeys(v[k])])) : v;
-const pretty = body => { try { return JSON.stringify(sortKeys(JSON.parse(body)), null, 2); } catch { return body; } };
-const norm = line => MASKS.reduce((l, m) => l.replace(m, '<masked>'), line);
-function render(lines, other, redactedKeys) {
-  const set = new Set(other.map(norm));
-  return lines.map(l => {
-    const key = (l.match(/^\s*"([^"]+)":/) || [])[1];
-    const same = set.has(norm(l)) || (key && redactedKeys.has(key));
-    let h = esc(l);
-    MASKS.forEach(m => { h = h.replace(m, s => `<span class="mask">${s}</span>`); });
-    return same ? h : `<span class="diff">${h}</span>`;
-  }).join('\n');
+const press = (group, b) => group.forEach(x => x.setAttribute('aria-pressed', x === b));
+
+// Step 3: the same check on a broken and a fixed port (real `go-anything demo` output).
+const verify = document.getElementById('verify'), ports = [...document.querySelectorAll('[data-port]')];
+const OUT = { bad: verify.innerHTML, ok: `<span class="ok">ok</span>  <b>GET /api/books</b>       1/1  legacy
+<span class="ok">ok</span>  <b>GET /api/books/{id}</b>  2/2  Go
+<span class="ok">ok</span>  <b>POST /login</b>          1/1  legacy
+<span class="ok">ok</span>  <b>GET /account</b>         1/1  legacy
+
+5/5 fixtures matched` };
+ports.forEach(b => b.addEventListener('click', () => { press(ports, b); verify.innerHTML = OUT[b.dataset.port]; }));
+
+// Phones compare one tool at a time.
+const picks = [...document.querySelectorAll('button[data-vs]')];
+picks.forEach(b => b.addEventListener('click', () => { press(picks, b); document.querySelector('table.vs').dataset.vs = b.dataset.vs; }));
+
+// The race: counts climb at the measured requests a second while the 174 recorded checks fill in.
+// The markup is the finished state; it plays once on load and again on Replay.
+const LINES = ['GET /db', 'GET /posts', 'GET /posts/1', 'GET /posts?id_ne=1', 'GET /list?_page=2&_limit=1', 'GET /refs?_expand=post&_expand=user', 'GET /posts/2?callback=<b>x', 'OPTIONS /nope', 'POST /posts', 'GET /profile', 'PUT /posts', 'POST /nope', 'GET /posts?_sort=views&_order=desc'];
+const race = document.getElementById('race'), lanes = [...race.querySelectorAll('.lane')], cells = [...race.querySelectorAll('.cells i')];
+const line = document.getElementById('line'), count = document.getElementById('count');
+let frame;
+function draw(p) {
+  lanes.forEach(l => { const b = l.querySelector('b'); b.textContent = Math.round(b.dataset.n * p).toLocaleString('en-US'); l.style.setProperty('--p', p); });
+  const n = Math.round(174 * p);
+  cells.forEach((c, i) => c.classList.toggle('off', i >= n));
+  count.textContent = n; line.textContent = LINES[Math.min(LINES.length - 1, Math.floor(p * LINES.length))];
 }
-const head = r => `<span class="meta">${r.status} · ${esc(r.type || '')}${r.location ? '\nLocation: ' + esc(r.location) : ''}</span>\n\n`;
-let cur = 0, port = 'fixed';
-const reqs = document.getElementById('reqs');
-PROOF.forEach((p, i) => {
-  const b = document.createElement('button');
-  b.type = 'button'; b.setAttribute('aria-pressed', i === 0);
-  b.innerHTML = `${esc(p.label)}<small>${esc(p.line)}</small>`;
-  b.addEventListener('click', () => { cur = i; draw(); });
-  reqs.appendChild(b);
-});
-document.querySelectorAll('.switch [data-port]').forEach(b => b.addEventListener('click', () => { port = b.dataset.port; draw(); }));
-function draw() {
-  const p = PROOF[cur], g = p.go[port];
-  [...reqs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === cur));
-  document.querySelectorAll('.switch [data-port]').forEach(b => b.setAttribute('aria-pressed', b.dataset.port === port));
-  document.getElementById('reqline').innerHTML = esc(p.line) + (p.reqBody ? `<br><span>${esc(p.reqBody)}</span>` : '') +
-    (p.reqBody.includes('REDACTED') ? `<br><span>replayed with --secret password=&lt;test password&gt;</span>` : '');
-  const w = pretty(p.want.body).split('\n'), o = pretty(g.body).split('\n');
-  const red = new Set([...p.want.body.matchAll(/"([^"]+)":"REDACTED"/g)].map(m => m[1]));
-  document.getElementById('want').innerHTML = head(p.want) + render(w, o, red);
-  document.getElementById('got').innerHTML = head(g) + render(o, w, red);
-  const fail = port === 'buggy' && p.fail.length;
-  // The CLI prints the route's pattern, with ids grouped.
-  const [method, path] = p.line.split(' '), route = method.padEnd(6) + ' ' + path.replace(/\?.*/, '').replace(/\/\d+$/, '/{id}');
-  document.getElementById('verdict').innerHTML = `<span class="dim">$ go-anything verify --target http://localhost:8080</span>\n` +
-    (fail ? `<span class="bad">FAIL ${esc(p.line)}</span>\n  ${p.fail.map(esc).join('\n  ')}` : `<span class="ok">ok</span>    ${esc(route)}    Go`) +
-    `\n\n<span class="dim">whole recording: ${port === 'buggy' ? '8/14' : '14/14'} fixtures matched, exit ${port === 'buggy' ? 1 : 0}</span>`;
+function play() {
+  cancelAnimationFrame(frame);
+  const t0 = performance.now();
+  const tick = t => { const p = Math.min(1, Math.max(0, t - t0) / 3000); draw(p); if (p < 1) frame = requestAnimationFrame(tick); };
+  frame = requestAnimationFrame(tick);
 }
-draw();
-
-// The loop section: on wide screens the terminals of all four steps play in one sticky frame.
-{
-  const wrap = document.getElementById('story'), steps = [...wrap.querySelectorAll('.story > li')], stage = wrap.querySelector('.stage');
-  const terms = steps.map(li => li.querySelector('.term'));
-  const wide = matchMedia('(min-width: 60rem) and (min-height: 36rem)');
-  const frame = terms[0].cloneNode(true);
-  let at = -1;
-  const show = i => {
-    if (i === at) return;
-    at = i;
-    steps.forEach((li, k) => li.classList.toggle('on', k === i));
-    frame.querySelector('.win-bar').textContent = terms[i].querySelector('.win-bar').textContent;
-    frame.querySelector('pre').innerHTML = terms[i].querySelector('pre').innerHTML;
-    // Same nine cells throughout, so their colours change in place.
-    const to = terms[i].querySelectorAll('.cells i');
-    frame.querySelectorAll('.cells i').forEach((c, k) => { c.className = to[k].className; });
-    frame.querySelector('.cells span').textContent = terms[i].querySelector('.cells span').textContent;
-  };
-  const layout = () => {
-    wrap.classList.toggle('live', wide.matches);
-    terms.forEach(t => t.classList.toggle('sr', wide.matches));
-  };
-  stage.append(frame);
-  layout(); wide.addEventListener('change', layout); show(0);
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(steps.indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });
-    steps.forEach(li => io.observe(li));
-  }
-}
-
-// Comparison on small screens: one tool at a time.
-document.querySelectorAll('.vs-pick button').forEach(b => b.addEventListener('click', () => {
-  document.querySelector('.vs').dataset.vs = b.dataset.vs;
-  document.querySelectorAll('.vs-pick button').forEach(x => x.setAttribute('aria-pressed', x === b));
-}));
-
-if (!reduce && 'IntersectionObserver' in window) {
-  new IntersectionObserver((e, io) => { if (e[0].isIntersecting) { io.disconnect(); e[0].target.classList.add('play'); } }, { threshold: 0.4 })
-    .observe(document.getElementById('bars'));
-
-  // The route board. The markup is the finished state; this rewinds it, sends requests through the
-  // front door and ports the routes, once. Requests keep flowing while the board is on screen,
-  // until Pause. Reduced motion keeps the finished state.
-  const rows = [...document.querySelectorAll('#board li')], out = document.getElementById('out'), finished = out.innerHTML;
-  const count = document.getElementById('count'), meter = document.getElementById('meter'), pause = document.getElementById('pause');
-  const cmd = '<span class="t-dim">$ go-anything verify --target http://localhost:8080</span>\n';
-  const passed = n => cmd + '<span class="t-ok">14/14 fixtures matched</span>\n' + n + ' of 9 routes answered by Go';
-  const set = (i, by) => {
-    const li = rows[i], pill = li.querySelector('.side');
-    li.dataset.by = by;
-    pill.className = 'side' + (by === 'legacy' ? '' : ' ' + by); pill.textContent = by === 'legacy' ? 'Express' : by === 'go' ? 'Go' : 'FAIL';
-    li.querySelector('.n').textContent = by === 'bad' ? '1/4' : ['1/1', '2/2', '4/4', '2/2', '1/1', '1/1', '1/1', '1/1', '1/1'][i];
-    const n = rows.filter(r => r.dataset.by === 'go').length;
-    count.firstChild.textContent = n + ' of 9'; meter.style.transform = 'scaleX(' + n / 9 + ')';
-  };
-  // Each beat is a verify run from examples/todos. The todos routes move together: they share state.
-  const script = [
-    [0, () => { rows.forEach((_, i) => set(i, 'legacy')); out.innerHTML = passed(0) + '\n<span class="t-dim">Day one: the front door is live and Express still answers everything.</span>'; }],
-    [2600, () => { set(8, 'go'); out.innerHTML = passed(1); }],
-    [1300, () => { set(6, 'go'); out.innerHTML = passed(2); }],
-    [1300, () => { set(0, 'go'); set(4, 'go'); out.innerHTML = passed(4); }],
-    [1700, () => { set(1, 'go'); set(3, 'go'); set(2, 'bad');
-      out.innerHTML = cmd + '<span class="t-bad">FAIL GET /api/todos/1</span>  (000004-GET-api-todos-1)\n  body.completed: unexpected (got false)\n  body.done: missing (expected false)\n11/14 fixtures matched'; }],
-    [4200, () => { set(2, 'go'); out.innerHTML = finished; }],
-  ];
-  const order = [1, 0, 2, 4, 1, 3, 8, 5, 2, 6, 7, 2]; // recorded requests, by row
-  const ease = 'cubic-bezier(.45,.05,.55,.95)';
-  let beat = 0, wait = script[0][0], sent = 0, next = 0, last = 0, raf = 0, seen = false, stopped = false;
-  const send = li => {
-    const [a, b] = li.querySelectorAll('.lane i'), move = [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)', offset: .92 }, { transform: 'translateX(0)', opacity: 0 }];
-    a.animate(move, { duration: 620, easing: ease });
-    b.animate(move, { duration: 620, delay: 700, easing: ease });
-  };
-  const tick = t => {
-    const dt = Math.min(t - last, 100); last = t;
-    if (beat < script.length && (wait -= dt) <= 0) { script[beat][1](); beat++; if (beat < script.length) wait = script[beat][0]; }
-    if ((next -= dt) <= 0) { send(rows[order[sent++ % order.length]]); next = 330; }
-    raf = requestAnimationFrame(tick);
-  };
-  const run = () => { cancelAnimationFrame(raf); raf = 0; if (seen && !stopped && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  script[0][1](); beat = 1; wait = script[1][0];
-  pause.hidden = false;
-  pause.addEventListener('click', () => { stopped = !stopped; pause.textContent = stopped ? 'Play' : 'Pause'; run(); });
-  document.addEventListener('visibilitychange', run);
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; run(); }, { threshold: 0.15 }).observe(document.getElementById('board'));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) race.querySelector('.again').hidden = true;
+else {
+  race.querySelector('.again').addEventListener('click', play);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); play(); } }, { threshold: .5 }).observe(race);
 }
 </script>
 <script defer src="clarity.js"></script>

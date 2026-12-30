@@ -9,7 +9,7 @@ State of go-anything on 2026-12-29 (launched on Product Hunt Dec 22): what exist
 | Code | this repo, `main` branch |
 | Website | https://go-anything.tahmid.space (Vercel project `go-anything`, serves `docs/` as static files, no build step; every PR gets a preview). GitHub Pages at tahmidbintaslim.github.io/go-anything still builds from `main` → `/docs`, but the canonical URL is the tahmid.space domain |
 | Design system (Figma) | https://www.figma.com/design/4ohb0KGKafA8zLxF13kSQ4 |
-| Design system (code) | `DESIGN.md` (rules and rationale), `.impeccable/design.json` (tokens), CSS `:root` in `docs/index.template.html` |
+| Design system (code) | `DESIGN.md` (rules and rationale), `.impeccable/design.json` (tokens), CSS `:root` in `docs/index.html` |
 | Product brief | `PRODUCT.md` |
 | Agent docs | `docs/llms.txt`, `templates/AGENTS.md`, Claude Code plugin in `plugins/go-anything` |
 | Product Hunt | launch id 1348905, live since Dec 22 |
@@ -38,13 +38,13 @@ CI (`.github/workflows/ci.yml`) runs the same steps on every push and PR.
 
 ### Website
 
-1. Edit `docs/index.template.html`, never `docs/index.html`.
-2. If the demo data changed, edit `docs/proof.json`.
-3. Run `python3 docs/build.py` to regenerate `docs/index.html`.
-4. Commit both files. Vercel (and Pages) deploy on merge to `main`.
+Edit `docs/index.html` directly; there is no build step. Vercel (and Pages) deploy on merge to `main`.
+The numbers on the home page come from `examples/json-server`; the release version in `docs/install.html`
+changes with each release.
 
 Other pages:
 
+- `docs/install.html`
 - `docs/reference.html`
 - `docs/privacy.html`
 - `docs/llms.txt`
@@ -107,7 +107,7 @@ The Figma file mirrors these as variables in the `go-anything` collection, with 
 - **Components**: Button (Solid/Ghost), Route Badge (Go/Express), Tab (Selected/Default), Code Panel.
 - **Website**: an empty placeholder for page captures.
 
-When a token changes, update `docs/index.template.html`, `DESIGN.md`, `.impeccable/design.json` and the Figma variable together.
+When a token changes, update `docs/index.html`, `docs/install.html`, `DESIGN.md`, `.impeccable/design.json` and the Figma variable together.
 
 ## Launch
 

@@ -25,5 +25,6 @@ Claude Code:
 Codex:
 
     codex plugin marketplace add tahmidbintaslim/go-anything
+    codex plugin add go-anything@go-anything
 
 License: MIT.

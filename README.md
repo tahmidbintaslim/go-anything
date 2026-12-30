@@ -106,7 +106,8 @@ ok    GET    /me                1/1    legacy
 ```
 
 [Website](https://go-anything.tahmid.space/) · [Reference](https://go-anything.tahmid.space/reference.html) ·
-[Express example and benchmark](examples/todos) · [Ruby example](examples/notes-ruby)
+[Install](https://go-anything.tahmid.space/install.html) ·
+[json-server before and after](examples/json-server) · [Express example and benchmark](examples/todos) · [Ruby example](examples/notes-ruby)
 
 ## Results
 
@@ -116,6 +117,7 @@ Go port where one exists.
 | Legacy stack | Result | What was covered |
 |---|---|---|
 | [Node 22, Express 4](examples/todos) | 14/14 ported | Full Go port: JSON, gzip, cookies, form login, bearer auth, redirects, binary, a 2^53 integer |
+| [json-server 0.17.4](examples/json-server) | 174/174 ported | The whole npm package as a Go port, 48 routes; the saved `db.json` is byte for byte the same |
 | Django | 10/10 replayed | Form login with a CSRF token and session cookie, pages behind the login, form posts |
 | PHP 8.3, built-in server | 204/204 replayed | 200 requests recorded at 50 at a time with none lost; random ids, `date('c')`, `10.0` floats; one mask for session ids |
 | Python 3.13, http.server | 3/3 ported | Record, verify against itself, then a Go port of the search route |
@@ -134,11 +136,29 @@ Go port where one exists.
 | Fakes the database | No | Yes | No | No |
 | Licence | MIT | Apache 2.0 | CC BY-NC-ND 4.0 | LGPL 3.0, paid Pro version |
 
+[Rust Anything](https://github.com/erkamyaman/rust-anything) is the closest tool: it ports apps, libraries
+and command line tools to Rust and checks them against the original. It is MIT with a paid Pro version.
+Pick it when you want Rust, or when you are porting something other than a web app or API.
+
 Pick Keploy to keep your stack and test without a live database, Diffy when you can run three copies
 on real traffic, GoReplay to put production load on a test server. Read from each project's docs on
-29 December 2026.
+30 December 2026.
 
 ## Numbers
+
+[`examples/json-server`](examples/json-server) is a real npm package, json-server 0.17.4, ported to Go.
+Both versions answer all 174 recorded requests the same way. Measured on one 4-CPU machine, 50 connections:
+
+| | json-server | Go port |
+|---|---|---|
+| Read one record, req/s | 6,353 | **57,237** |
+| Filter and sort 1,000 records, req/s | 866 | **8,205** |
+| Save a record, req/s | 1,128 | 1,353 |
+| Memory after load | 182 MB | **17 MB** |
+| First answer after start | 169 ms | **14 ms** |
+
+Saving barely gains, because both rewrite the whole file each time; on one core the Go port is slower
+at it (862 req/s).
 
 [`examples/todos`](examples/todos) is an Express 4 app ported in full to Go and verified
 on all 14 recorded requests, then load-tested on the same 4-CPU machine:
@@ -184,6 +204,7 @@ ports one route, runs `verify`, and moves on only when it exits 0. To install it
 claude plugin marketplace add tahmidbintaslim/go-anything   # Claude Code
 claude plugin install go-anything@go-anything
 codex plugin marketplace add tahmidbintaslim/go-anything    # Codex
+codex plugin add go-anything@go-anything
 ```
 
 ## Security and privacy
