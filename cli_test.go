@@ -176,7 +176,7 @@ func TestRecordingAppends(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		rec := httptest.NewServer(newRecorder(u, dir, start, false))
+		rec := httptest.NewServer(newRecorder(u, dir, start, false, nil))
 		resp, err := http.Get(rec.URL + "/api/item")
 		if err != nil {
 			t.Fatal(err)
@@ -231,7 +231,7 @@ func TestVerifyCommand(t *testing.T) {
 	defer legacy.Close()
 	u, _ := url.Parse(legacy.URL)
 	dir := t.TempDir()
-	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false, nil))
 	for _, p := range []string{"/api/item", "/missing"} {
 		resp, err := http.Get(rec.URL + p)
 		if err != nil {

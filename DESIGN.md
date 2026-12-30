@@ -158,7 +158,7 @@ components:
 
 **Creative North Star: "The Replay Console"**
 
-The site is the category-standard developer-tool page played straight: near-black cool ground, hairline white-alpha rules, Geist and Geist Mono, and one working product shot instead of an illustration. Everything visible is something the tool actually does: a route board flipping from Express to Go as a verify log prints PASS lines, a front-door diagram, a replay of real recorded responses, measured benchmark bars. The page earns trust by showing terminal output, not by decorating.
+The site is the category-standard developer-tool page played straight: near-black cool ground, hairline white-alpha rules, Geist and Geist Mono, and one working product shot instead of an illustration. Everything visible is something the tool actually does: a route board flipping from Express to Go as a verify log prints `ok` lines, a front-door diagram, a replay of real recorded responses, measured benchmark bars. The page earns trust by showing terminal output, not by decorating.
 
 Density is calm. Large, tight-tracked headlines carry a second clause in a dimmer ink; everything below them is small, precise and mono where it is machine output. Color is almost absent, which is what lets the few semantic colors mean something: cyan is Go, amber is the legacy app, green and red are verdicts.
 
@@ -183,7 +183,7 @@ A cool near-black neutral ramp with four semantic hues that each carry exactly o
 - **Legacy Amber** (`legacy`): the old app. Express route badges before they move, the "Everything else, proxied" destination heading.
 
 ### Tertiary
-- **Verdict Green** (`ok`): passed and confirmed states. PASS lines, `exit 0` summaries, tested-stack result pills, the "Copied" button state, the check marks in "What verify compares".
+- **Verdict Green** (`ok`): passed and confirmed states. `ok` lines, `exit 0` summaries, tested-stack result pills, the "Copied" button state, the check marks in "What verify compares".
 - **Verdict Red** (`bad`): FAIL lines and mismatched response lines (a 14% red wash with `#FFB8AD` text).
 
 ### Neutral
@@ -271,20 +271,23 @@ Sticky 3.5rem top bar, translucent ground with blur, hairline bottom border. Bra
 ### Tabs
 Underline tabs on a hairline: `ink-3` labels, selected label in `ink` with a 1px `ink` underline. Horizontal scroll without a scrollbar when they overflow. Full ARIA tablist with arrow-key movement. Shared by the install box, benchmark machine switch and install section.
 
-### Install Box (signature)
-The hero's working action: a 12px-radius `bg-1` card, 44rem max, tabs on top (Agent prompt / go install / Claude Code), a mono `<pre>` with Copy beside it, and a one-line `ink-3` hint below.
+### Command Box
+A 12px-radius box holding one mono `<pre>` with a Copy button. The hero has one (`go run … demo`); Get started has one per step, with the install tabs above the first.
 
-### App Window: Route Board + Verify Log (signature)
-The product shot. A 14px-radius window with a mono title bar (app name, "Express 4 → Go", live "n of 9 routes in Go" count). Left: route list in mono with method, path and a pill badge that transitions amber → cyan, above a 2px cyan progress meter. Right: the `term` well printing PASS lines that fade up 4px from a slight blur over 0.45s, then a summary line and a quiet Replay control.
+### Route Board (signature)
+The product shot. A 14px-radius window: title bar with the live "n of 9 routes in Go" count, meter and a Pause button, then one row per route. Each row is method + path, a lane, the front-door cell, a second lane and a status pill. The door cells stack into one column (`#0B1A20`, cyan hairlines, the burrow mark in the middle row). Requests are 6px dots with a tail: `ink` before the door, `legacy` or `go` after it. Below, a `term` well prints real `verify` output. The markup is the finished state; script rewinds it and ports the routes once, including one red FAIL that gets fixed.
 
-### Front Door Diagram
-Incoming requests panel → Go front door chip (cyan-bordered, `#0B1A20` fill, mono subtitle in `go-ink`) → two destinations: a Go panel with a cyan-tinted border and `go-ink` heading, and a legacy panel with an amber heading. Three short Record / Port / Verify points sit below in a 3-column grid.
+### Loop Story
+Four steps on the left, one `term` window on the right that stays in place while they scroll (60rem and up). Its output changes with the step, lines arriving 45ms apart, and nine cells at the bottom change colour in place: outline (recorded), `legacy`, `bad`, `go`. On phones and without script each step carries its own terminal.
+
+### Comparison Table
+Hairline rows, own column on `bg-1` with a hairline frame. It says where another tool is the better pick, and carries the date it was checked. Under 60rem a segmented control shows one tool at a time beside go-anything.
 
 ### Replay Demo
 Request list (8px list buttons, pressed state `bg-2` with `line-2` border) beside a pair of response panels and a `term` verdict block. A segmented fixed/buggy switch picks the port. Masked values get a 8% white highlight; mismatched lines a red wash. A small legend explains both.
 
-### Benchmark Bars and Fact Tiles
-Rows of label + tabular mono value over a 10px `bg-2` track; Go's fill is `go`, others `bar-rest`, widths proportional to the measured number. Beside them a two-column definition grid of facts divided by hairlines, value in the Stat style with its comparison in small `ink-3` below (the Express figure for latency, memory and startup; the raw req/s pair for the throughput-ratio tile, e.g. 8.1x vs one process, 3.1x vs a cluster).
+### Benchmark Bars
+Rows of label + tabular value over a 10px `bg-2` track; Go's fill is `go`, others `bar-rest`, widths proportional to the measured number. They grow once when first seen.
 
 ### Tables
 Borderless rows divided by hairlines, `ink-3` 0.8125rem headers, first column `ink` 500. Results are green mono pills with a 6px dot. Under 40rem each row becomes a two-column grid with the description wrapping below.
@@ -302,7 +305,7 @@ Centered headline with soft second clause, one `ink-2` sentence, and a solid but
 Hairline top, `ink-3` 0.875rem text: one licence/privacy sentence left, a wrapping row of plain links right that lighten on hover.
 
 ### Motion
-One easing, `cubic-bezier(.16,1,.3,1)`. State changes run 0.15s; route badges 0.35s; the meter 0.5s; log lines 0.45s. Smooth scrolling and all transitions and animations are gated on `prefers-reduced-motion`; with reduced motion the hero replay jumps to its finished state.
+Two authored moments, the Route Board and the Loop Story; nothing else fades in on scroll. The board stops offscreen, in a hidden tab and on Pause. Smooth scrolling and all transitions and animations are gated on `prefers-reduced-motion`; with reduced motion the board shows its finished state.
 
 ## Do's and Don'ts
 

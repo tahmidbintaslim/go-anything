@@ -7,7 +7,7 @@
       "name": "go-anything",
       "source": "./plugins/go-anything",
       "description": "Port a legacy HTTP app to Go one route at a time, verified against recorded traffic.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

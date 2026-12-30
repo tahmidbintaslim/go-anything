@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "go-anything",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Port a legacy HTTP app to Go one route at a time, verified against recorded traffic.",
   "license": "MIT",
   "homepage": "https://github.com/tahmidbintaslim/go-anything",

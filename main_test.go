@@ -40,7 +40,7 @@ func TestRecordThenVerify(t *testing.T) {
 	defer legacy.Close()
 	dir := t.TempDir()
 	u, _ := url.Parse(legacy.URL)
-	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false, nil))
 	defer rec.Close()
 
 	for _, send := range []func() (*http.Response, error){
@@ -67,23 +67,23 @@ func TestRecordThenVerify(t *testing.T) {
 
 	// The legacy app must pass against its own recording: masks absorb the new UUID and timestamp.
 	var out bytes.Buffer
-	if n, err := runVerify(legacy.URL, fixtures, defaultConfig, nil, &out); err != nil || n != 0 {
-		t.Fatalf("legacy should match itself, %d failed: %v\n%s", n, err, &out)
+	if res, err := runVerify(legacy.URL, fixtures, defaultConfig, nil, nil, &out); err != nil || res.failed != 0 {
+		t.Fatalf("legacy should match itself, %d failed: %v\n%s", res.failed, err, &out)
 	}
 
 	// A port that changes one field must fail and name the JSON path.
 	port := httptest.NewServer(app("gadget"))
 	defer port.Close()
 	out.Reset()
-	n, _ := runVerify(port.URL, fixtures, defaultConfig, nil, &out)
-	if n != 1 || !strings.Contains(out.String(), `body.name: expected "widget", got "gadget"`) {
-		t.Fatalf("want one failure naming body.name, got %d:\n%s", n, &out)
+	res, _ := runVerify(port.URL, fixtures, defaultConfig, nil, nil, &out)
+	if res.failed != 1 || !strings.Contains(out.String(), `body.name: expected "widget", got "gadget"`) {
+		t.Fatalf("want one failure naming body.name, got %d:\n%s", res.failed, &out)
 	}
 
 	// Ignoring the key makes it pass.
 	cfg := defaultConfig
 	cfg.IgnoreJSONKeys = []string{"name"}
-	if n, _ := runVerify(port.URL, fixtures, cfg, nil, io.Discard); n != 0 {
+	if res, _ := runVerify(port.URL, fixtures, cfg, nil, nil, io.Discard); res.failed != 0 {
 		t.Fatalf("ignored key still failed")
 	}
 }
@@ -109,7 +109,7 @@ func TestSecretsRedacted(t *testing.T) {
 	defer legacy.Close()
 	dir := t.TempDir()
 	u, _ := url.Parse(legacy.URL)
-	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false, nil))
 	defer rec.Close()
 
 	req, _ := http.NewRequest("GET", rec.URL+"/me", nil)
@@ -128,13 +128,13 @@ func TestSecretsRedacted(t *testing.T) {
 	}
 
 	// Without credentials the replay is unauthorized; -H supplies test ones.
-	if n, _ := runVerify(legacy.URL, fixtures, defaultConfig, nil, io.Discard); n != 1 {
+	if res, _ := runVerify(legacy.URL, fixtures, defaultConfig, nil, nil, io.Discard); res.failed != 1 {
 		t.Fatalf("replay without credentials should fail")
 	}
 	extra := http.Header{}
 	headerFlag(extra).Set("Authorization: Bearer test")
 	var out bytes.Buffer
-	if n, _ := runVerify(legacy.URL, fixtures, defaultConfig, extra, &out); n != 0 {
+	if res, _ := runVerify(legacy.URL, fixtures, defaultConfig, extra, nil, &out); res.failed != 0 {
 		t.Fatalf("replay with -H should pass:\n%s", &out)
 	}
 }
@@ -149,7 +149,7 @@ func TestBodySecretsRedacted(t *testing.T) {
 	defer legacy.Close()
 	dir := t.TempDir()
 	u, _ := url.Parse(legacy.URL)
-	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false, nil))
 	defer rec.Close()
 
 	resp, err := http.Post(rec.URL+"/login", "application/x-www-form-urlencoded", strings.NewReader("user=bob&password=hunter2"))
@@ -169,7 +169,7 @@ func TestBodySecretsRedacted(t *testing.T) {
 	if !strings.Contains(string(fixtures[0].Expected.Body), "9007199254740993") {
 		t.Fatalf("big integer not kept exactly: %s", fixtures[0].Expected.Body)
 	}
-	if n, _ := runVerify(legacy.URL, fixtures, defaultConfig, nil, io.Discard); n != 0 {
+	if res, _ := runVerify(legacy.URL, fixtures, defaultConfig, nil, nil, io.Discard); res.failed != 0 {
 		t.Fatalf("redacted token should match any value")
 	}
 }
@@ -203,7 +203,7 @@ func TestLocationNormalized(t *testing.T) {
 	defer port.Close()
 	dir := t.TempDir()
 	u, _ := url.Parse(legacy.URL)
-	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false, nil))
 	defer rec.Close()
 
 	c := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
@@ -218,7 +218,7 @@ func TestLocationNormalized(t *testing.T) {
 	}
 	var out bytes.Buffer
 	for _, target := range []string{legacy.URL, port.URL} {
-		if n, _ := runVerify(target, fixtures, defaultConfig, nil, &out); n != 0 {
+		if res, _ := runVerify(target, fixtures, defaultConfig, nil, nil, &out); res.failed != 0 {
 			t.Fatalf("%s should match:\n%s", target, &out)
 		}
 	}
@@ -227,13 +227,13 @@ func TestLocationNormalized(t *testing.T) {
 func TestFillSecrets(t *testing.T) {
 	s := secretFlag{}
 	s.Set("password=test-pass")
-	form := fillSecrets([]byte("password=REDACTED&user=bob"), "application/x-www-form-urlencoded", s)
-	js := fillSecrets([]byte(`{"login":{"password":"REDACTED"},"password2":"x"}`), "application/json", s)
+	form := newSession(s).fill([]byte("password=REDACTED&user=bob"), "application/x-www-form-urlencoded")
+	js := newSession(s).fill([]byte(`{"login":{"password":"REDACTED"},"password2":"x"}`), "application/json")
 	if string(form) != "password=test-pass&user=bob" || !strings.Contains(string(js), `"password":"test-pass"`) {
 		t.Fatalf("form %s, json %s", form, js)
 	}
 	// A field that was not redacted keeps its recorded value.
-	if got := fillSecrets([]byte(`{"password":"REDACTED","token":"keep"}`), "application/json", secretFlag{"token": "x"}); !strings.Contains(string(got), `"keep"`) {
+	if got := newSession(secretFlag{"token": "x"}).fill([]byte(`{"password":"REDACTED","token":"keep"}`), "application/json"); !strings.Contains(string(got), `"keep"`) {
 		t.Fatalf("overwrote a non-redacted field: %s", got)
 	}
 }
@@ -263,7 +263,7 @@ func TestHostEchoReplays(t *testing.T) {
 	defer legacy.Close()
 	dir := t.TempDir()
 	u, _ := url.Parse(legacy.URL)
-	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false, nil))
 	defer rec.Close()
 	resp, err := http.Get(rec.URL + "/missing")
 	if err != nil {
@@ -278,7 +278,7 @@ func TestHostEchoReplays(t *testing.T) {
 	defer front.Close()
 	for _, target := range []string{legacy.URL, front.URL} {
 		var out bytes.Buffer
-		if n, _ := runVerify(target, fixtures, defaultConfig, nil, &out); n != 0 {
+		if res, _ := runVerify(target, fixtures, defaultConfig, nil, nil, &out); res.failed != 0 {
 			t.Fatalf("%s should match:\n%s", target, &out)
 		}
 	}
@@ -293,7 +293,7 @@ func TestRecorderAddsNoContentType(t *testing.T) {
 	}))
 	defer legacy.Close()
 	u, _ := url.Parse(legacy.URL)
-	rec := httptest.NewServer(newRecorder(u, t.TempDir(), 0, false))
+	rec := httptest.NewServer(newRecorder(u, t.TempDir(), 0, false, nil))
 	defer rec.Close()
 	resp, err := http.Get(rec.URL + "/")
 	if err != nil {
@@ -316,7 +316,7 @@ func TestRecordIgnoresInformationalStatus(t *testing.T) {
 	defer legacy.Close()
 	u, _ := url.Parse(legacy.URL)
 	dir := t.TempDir()
-	rec := httptest.NewServer(newRecorder(u, dir, 0, false))
+	rec := httptest.NewServer(newRecorder(u, dir, 0, false, nil))
 	defer rec.Close()
 	resp, err := http.Get(rec.URL + "/")
 	if err != nil {

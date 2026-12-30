@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -40,23 +41,40 @@ var secretFields = map[string]bool{
 	"password": true, "passwd": true, "secret": true, "clientsecret": true, "token": true,
 	"accesstoken": true, "refreshtoken": true, "idtoken": true, "apikey": true,
 	"privatekey": true, "cardnumber": true, "cvv": true, "ssn": true,
+	"password1": true, "password2": true, "newpassword": true, "oldpassword": true,
+	"passwordconfirmation": true, "confirmpassword": true, "currentpassword": true,
 }
 
-func isSecretField(k string) bool {
-	return secretFields[strings.NewReplacer("_", "", "-", "").Replace(strings.ToLower(k))]
-}
+func isSecretField(k string) bool { return secretFields[fieldName(k)] || isCSRF(k) }
 
-// redactBody blanks secret fields in JSON and urlencoded form bodies. Other bodies,
+// redactBody blanks secret fields in JSON, urlencoded and multipart form bodies. Other bodies,
 // and bodies with nothing to redact, are returned unchanged byte for byte.
 func redactBody(b []byte, contentType string) []byte {
 	return rewriteFields(b, contentType, func(k string, _ any) (any, bool) { return redacted, isSecretField(k) })
 }
 
+// partRE matches a multipart text field: headers up to the blank line, name, value.
+var partRE = regexp.MustCompile(`(?s)^(\r\nContent-Disposition: form-data; name="([^"]+)"\r\n(?:Content-Type: text/[^\r\n]*\r\n)?\r\n)(.*)\r\n$`)
+
 // rewriteFields replaces the value of every field (JSON keys at any depth, or form
 // fields) for which repl returns true. Unchanged bodies come back byte for byte.
 func rewriteFields(b []byte, contentType string, repl func(key string, val any) (any, bool)) []byte {
-	mt, _, _ := mime.ParseMediaType(contentType)
+	mt, params, _ := mime.ParseMediaType(contentType)
 	switch {
+	case mt == "multipart/form-data" && params["boundary"] != "":
+		// Text fields only: a part whose headers carry a filename is left alone.
+		sep := []byte("--" + params["boundary"])
+		parts := bytes.Split(b, sep)
+		for i, p := range parts {
+			m := partRE.FindSubmatch(p)
+			if m == nil {
+				continue
+			}
+			if v, ok := repl(string(m[2]), string(m[3])); ok {
+				parts[i] = slices.Concat(m[1], []byte(fmt.Sprint(v)), []byte("\r\n"))
+			}
+		}
+		return bytes.Join(parts, sep)
 	case mt == "application/x-www-form-urlencoded":
 		q, err := url.ParseQuery(string(b))
 		changed := false
@@ -141,6 +159,8 @@ type Fixture struct {
 	Body      Body        `json:"body"`
 	Expected  Response    `json:"expected"`
 	LatencyMS int64       `json:"latency_ms"`
+
+	setup bool // replayed by --only to sign in, not compared
 }
 
 type Response struct {
@@ -188,6 +208,20 @@ func fixtureName(seq int64, method, path string) string {
 		slug = "root"
 	}
 	return fmt.Sprintf("%06d-%s-%s", seq, method, slug)
+}
+
+var idSegment = regexp.MustCompile(`^(\d+|[0-9a-fA-F]{24,}|[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})$`)
+
+// routeName groups requests the way routes.go would: /api/todos/7?x=1 is /api/todos/{id}.
+func routeName(requestURI string) string {
+	path, _, _ := strings.Cut(requestURI, "?")
+	segs := strings.Split(path, "/")
+	for i, s := range segs {
+		if idSegment.MatchString(s) {
+			segs[i] = "{id}"
+		}
+	}
+	return strings.Join(segs, "/")
 }
 
 func writeFixture(dir string, f Fixture) error {

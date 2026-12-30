@@ -1,6 +1,6 @@
 # Handover
 
-State of go-anything on 2026-12-23 (launched on Product Hunt Dec 22): what exists, where it lives, how to run it, and what is still open.
+State of go-anything on 2026-12-29 (launched on Product Hunt Dec 22): what exists, where it lives, how to run it, and what is still open.
 
 ## Where things live
 
@@ -19,11 +19,11 @@ State of go-anything on 2026-12-23 (launched on Product Hunt Dec 22): what exist
 
 ## Product
 
-A Go CLI with three commands:
+A Go CLI with three commands, plus `demo` (the whole loop on a built-in app) and `version`:
 
 - `record`: reverse proxy on 127.0.0.1:9000 that saves redacted request/response fixtures.
 - `init`: writes a Go front door (Go 1.22 starter) that serves ported routes and proxies the rest to the legacy app, plus `CLAUDE.md`, `AGENTS.md` and `.cursorrules`.
-- `verify`: replays the fixtures against the Go app. It exits 0 when every fixture matches.
+- `verify`: replays the fixtures against the Go app. It signs in with the recorded login, prints one line per route and how many routes Go answers, and exits 0 when every fixture matches.
 
 Building from source needs Go 1.24.7+. `go.mod` pins `toolchain go1.27.5`, which fixes GO-2026-7051 and GO-2026-7052.
 
@@ -64,11 +64,11 @@ The last QA pass covered 1440, 1024, 768 and 375px widths:
 
 `.github/workflows/release.yml` runs on a `v*` tag, or manually with a version input. It tests and runs govulncheck, then publishes archives and `checksums.txt`.
 
-- **Before launch, cut `v0.1.1`.** `v0.1.0` binaries were built before the toolchain bump, and 16 commits have landed since.
-- To cut it, move the `## Unreleased` entries in `CHANGELOG.md` under `## 0.1.1`, then:
+- **`v0.2.0` is ready to cut.** The website and README use `demo`, which `@latest` only has after the tag.
+- Move the `## Unreleased` entries in `CHANGELOG.md` under `## 0.2.0`, then tag. Notes are in `.github/release-notes/v0.2.0.md`:
 
 ```sh
-git tag v0.1.1 && git push origin v0.1.1
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
 ## Design system

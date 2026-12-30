@@ -82,9 +82,10 @@
   </aside>
   <main>
     <h1>Reference</h1>
-    <p>go-anything has three commands. Flags take one dash or two (<code>-only</code> and <code>--only</code>
+    <p>go-anything has three commands, plus <code>demo</code> and <code>version</code>. Flags take one dash or two (<code>-only</code> and <code>--only</code>
       are the same). Run any command with <code>-h</code> to print this list for your version.</p>
-<pre>go-anything init   --legacy http://localhost:8000   <span class="c"># scaffold a Go front door</span>
+<pre>go-anything demo                                    <span class="c"># the whole loop on a sample app</span>
+go-anything init   --legacy http://localhost:8000   <span class="c"># scaffold a Go front door</span>
 go-anything record --target http://localhost:8000   <span class="c"># proxy that saves fixtures</span>
 go-anything verify --target http://localhost:8080   <span class="c"># replay, exit 1 on mismatch</span></pre>
 
@@ -111,30 +112,34 @@ go-anything verify --target http://localhost:8080   <span class="c"># replay, ex
       numbered in the order responses complete. If the legacy app is unreachable, the client gets a 502 and
       nothing is saved. A new session continues the numbering, so it never overwrites earlier fixtures.
       The legacy app receives its own host in the <code>Host</code> header, and the proxy forwards responses
-      unchanged (it adds no <code>Content-Type</code> of its own).</p>
+      unchanged (it adds no <code>Content-Type</code> of its own). Redirects and cookies that name the
+legacy app's address are pointed at the proxy so your browser stays in the recording. Each request is printed as it is saved.</p>
     <table>
       <thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
       <tbody>
         <tr><td><code>--target</code></td><td class="def">required</td><td>Legacy app URL.</td></tr>
         <tr><td><code>--listen</code></td><td class="def"><code>127.0.0.1:9000</code></td><td>Address the proxy listens on. Use <code>:9000</code> to accept traffic from other machines.</td></tr>
         <tr><td><code>--dir</code></td><td class="def"><code>.go-anything/fixtures</code></td><td>Where fixtures are written (files mode 0600).</td></tr>
+<tr><td><code>--skip</code></td><td class="def">none</td><td>Regular expression. Matching paths are proxied but not saved, e.g. <code>--skip '\.(css|js|png)$'</code>.</td></tr>
         <tr><td><code>--keep-secrets</code></td><td class="def">off</td><td>Save secrets as-is instead of <code>REDACTED</code>.</td></tr>
       </tbody>
     </table>
     <p>Without <code>--keep-secrets</code>, these become <code>REDACTED</code>: the headers <code>Authorization</code>,
       <code>Proxy-Authorization</code>, <code>Cookie</code>, <code>Set-Cookie</code>, <code>X-Api-Key</code> and
-      <code>X-Auth-Token</code>, and in JSON or form bodies any field named password, passwd, secret, client_secret,
-      token, access_token, refresh_token, id_token, api_key, private_key, card_number, cvv or ssn (case and
+      <code>X-Auth-Token</code>, and in JSON, form or multipart bodies any field named password, passwd, secret, client_secret,
+      token, access_token, refresh_token, id_token, api_key, private_key, card_number, cvv or ssn, password confirmations and CSRF tokens (case and
       <code>_</code>/<code>-</code> ignored). Responses are recorded uncompressed.</p>
 
     <h2 id="verify"><code>verify</code></h2>
     <p>Replays fixtures in recorded order against a server and compares each response with the recorded one.
-      It prints every failure, then <code>N/M fixtures matched</code>.</p>
+      It prints every difference, one line per route with who answered it (<code>Go</code> or <code>legacy</code>),
+then <code>N/M fixtures matched</code> and <code>N of M routes answered by Go</code>.</p>
     <table>
       <thead><tr><th scope="col">Flag</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
       <tbody>
         <tr><td><code>--target</code></td><td class="def"><code>http://localhost:8080</code></td><td>Server to check.</td></tr>
-        <tr><td><code>--only</code></td><td class="def">all</td><td>Replay one route. Matches whole path segments: <code>/api/todos</code> covers <code>/api/todos</code>, <code>/api/todos/1</code> and <code>/api/todos?done=true</code>; <code>/</code> is only the root.</td></tr>
+        <tr><td><code>--only</code></td><td class="def">all</td><td>Replay one route. Matches whole path segments: <code>/api/todos</code> covers <code>/api/todos</code>, <code>/api/todos/1</code> and <code>/api/todos?done=true</code>; <code>/</code> is only the root. The recorded login is replayed first when there is one.</td></tr>
+<tr><td><code>--ported</code></td><td class="def">off</td><td>Also fail when the legacy app, not Go, answered. Needs a front door written by <code>init</code> in v0.2.0 or later.</td></tr>
         <tr><td><code>-H</code></td><td class="def">none</td><td>Header added to every request, e.g. <code>-H "Authorization: Bearer test"</code>. Repeatable.</td></tr>
         <tr><td><code>--secret</code></td><td class="def">none</td><td>Value for a <code>REDACTED</code> request body field, e.g. <code>--secret password=test-pass</code>. Repeatable.</td></tr>
         <tr><td><code>--config</code></td><td class="def"><code>.go-anything/config.json</code></td><td>Comparison rules. Missing file: defaults.</td></tr>
@@ -147,11 +152,14 @@ go-anything verify --target http://localhost:8080   <span class="c"># replay, ex
         <code>Location</code> pointing at the server itself counts as relative.</li>
       <li>Bodies that parse as JSON on both sides are compared structurally after masks are applied: key order and
         whitespace don't matter, numbers compare by exact value, and a recorded <code>"REDACTED"</code> matches any
-        value. The first difference is reported by path, e.g. <code>body.items[0].done</code>.</li>
+        value. Every difference is reported by path, e.g. <code>body.items[0].done</code>.</li>
       <li>Other bodies are compared byte for byte after masks, reporting the first differing byte.</li>
       <li>Each request is sent with the <code>Host</code> header recorded in its fixture, so a legacy app behind
         the Go front door sees the same host it saw while recording.</li>
-      <li>Redirects are compared, not followed. Requests time out after 30 seconds.</li>
+      <li>Sign-in works as in a browser: cookies, CSRF tokens and access tokens the server returns during the replay
+replace the recorded ones. The login itself needs the test password, given with <code>--secret</code>.</li>
+<li>CSRF tokens in HTML are masked.</li>
+<li>Redirects are compared, not followed. Requests time out after 30 seconds.</li>
     </ul>
 
     <h2 id="config"><code>.go-anything/config.json</code></h2>

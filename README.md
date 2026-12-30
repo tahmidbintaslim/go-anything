@@ -28,10 +28,10 @@
 > every recorded request gets the same answer from Go.
 
 <p align="center">
-  <img src="docs/demo.gif" width="880" alt="go-anything recording an Express app, catching a renamed JSON field, then passing">
+  <img src="docs/demo.gif" width="880" alt="go-anything demo: records a small app, catches a port that renamed a JSON field, then passes the fixed one">
 </p>
 
-**Contents:** [Why](#why) · [Install](#install) · [Try it](#try-it) · [Results](#results) · [Numbers](#numbers) · [How it works](#how-it-works) · [Coding agents](#coding-agents) · [Security and privacy](#security-and-privacy) · [Limits](#limits) · [License](#license)
+**Contents:** [Why](#why) · [Install](#install) · [Try it](#try-it) · [Results](#results) · [Compared with](#compared-with-other-tools) · [Numbers](#numbers) · [How it works](#how-it-works) · [Coding agents](#coding-agents) · [Security and privacy](#security-and-privacy) · [Limits](#limits) · [License](#license)
 
 ## Why
 
@@ -68,15 +68,41 @@ your `PATH`.
 
 **Agents:** read [llms.txt](https://go-anything.tahmid.space/llms.txt) for the install steps, every command and the porting loop.
 
+If your shell can't find `go-anything` after `go install`, add `$(go env GOPATH)/bin` to your `PATH`.
+
 ## Try it
+
+See the whole loop first, on a small app built into the CLI. It records the app, catches a port with
+a renamed JSON field, then passes the fixed one. Nothing to install or configure:
+
+```sh
+go run github.com/tahmidbintaslim/go-anything@latest demo
+```
+
+Then on your own app, running on port 8000 here:
 
 ```sh
 mkdir goapp && cd goapp
 go-anything init   --legacy http://localhost:8000   # Go front door + CLAUDE.md/AGENTS.md/.cursorrules
-go-anything record --target http://localhost:8000   # proxy on 127.0.0.1:9000; send real traffic through it
+go-anything record --target http://localhost:8000   # now use your app at http://127.0.0.1:9000, Ctrl-C when done
 go-anything verify --target http://localhost:8000   # the recording must pass against legacy itself
 # port a route in routes.go, build, run on :8080, then:
-go-anything verify --target http://localhost:8080 --only /api/search
+go-anything verify --target http://localhost:8080 --only /api/search --ported
+```
+
+`verify` prints one line per route, every difference in the ones that fail, and how far the port is:
+
+```text
+FAIL GET /api/todos/1  (000004-GET-api-todos-1)
+  body.completed: unexpected (got false)
+  body.done: missing (expected false)
+
+ok    GET    /api/todos         2/2    Go
+FAIL  GET    /api/todos/{id}    1/4    Go
+ok    GET    /me                1/1    legacy
+...
+11/14 fixtures matched
+6 of 9 routes answered by Go
 ```
 
 [Website](https://go-anything.tahmid.space/) · [Reference](https://go-anything.tahmid.space/reference.html) ·
@@ -90,10 +116,27 @@ Go port where one exists.
 | Legacy stack | Result | What was covered |
 |---|---|---|
 | [Node 22, Express 4](examples/todos) | 14/14 ported | Full Go port: JSON, gzip, cookies, form login, bearer auth, redirects, binary, a 2^53 integer |
+| Django | 10/10 replayed | Form login with a CSRF token and session cookie, pages behind the login, form posts |
 | PHP 8.3, built-in server | 204/204 replayed | 200 requests recorded at 50 at a time with none lost; random ids, `date('c')`, `10.0` floats; one mask for session ids |
 | Python 3.13, http.server | 3/3 ported | Record, verify against itself, then a Go port of the search route |
 | Claude Code, headless | 3 routes ported | Given only the generated CLAUDE.md, it ported three routes to a passing verify without touching the recordings |
 | [Ruby 3.3, WEBrick](examples/notes-ruby) | 14/14 ported | Full Go port, plus the front door passing all 14 through untouched; Ruby's `1.0` floats, WEBrick's HTML 405 page, a redirect with no `Content-Type` |
+
+## Compared with other tools
+
+| | go-anything | [Keploy](https://github.com/keploy/keploy) | [Diffy](https://github.com/opendiffy/diffy) | [GoReplay](https://github.com/probelabs/goreplay) |
+|---|---|---|---|---|
+| Made for | Porting an app to Go, one route at a time | Regression tests from recorded traffic | Comparing two versions of a service on live requests | Replaying live traffic for load tests and shadowing |
+| How it listens | A proxy on your machine | eBPF on Linux, user-space hooks on macOS and Windows | A proxy in front of three running copies | Packet capture on the network interface |
+| Compares answers | With the recording | With the recording | New version against two copies of the old one | Only with middleware you write |
+| Runs the port next to the old app | Yes, `init` writes the front door | No | No | No |
+| Fields that change every run | UUIDs and timestamps masked, you add the rest | Found by replaying once | Found by comparing the two old copies | Up to your middleware |
+| Fakes the database | No | Yes | No | No |
+| Licence | MIT | Apache 2.0 | CC BY-NC-ND 4.0 | LGPL 3.0, paid Pro version |
+
+Pick Keploy to keep your stack and test without a live database, Diffy when you can run three copies
+on real traffic, GoReplay to put production load on a test server. Read from each project's docs on
+29 December 2026.
 
 ## Numbers
 
@@ -120,8 +163,9 @@ data in memory, so an app that waits on a database will see a smaller gap. Run
   to `httputil.ReverseProxy` to the legacy app. Deploy it in front of the legacy app
   on day one.
 - **verify**: replays fixtures in order. It compares status, `compare_headers`, and
-  body (JSON compared structurally, with the first differing path reported). It lists
-  every failure and exits 1 on any mismatch. Rules live in `.go-anything/config.json`:
+  body (JSON compared structurally, with every differing path reported). It signs in with
+  the recorded login and carries cookies, CSRF tokens and access tokens to later requests, and
+  exits 1 on any mismatch. Rules live in `.go-anything/config.json`:
   `masks` (regexes, UUID and ISO-timestamp by default), `ignore_json_keys`,
   `compare_headers`.
 
@@ -160,12 +204,15 @@ codex plugin marketplace add tahmidbintaslim/go-anything    # Codex
 - `record` replaces secrets with `REDACTED`: `Authorization`, `Cookie`, `Set-Cookie`,
   `X-Api-Key` and similar headers, plus `password`, `token`, `access_token`, `api_key`,
   `secret` and similar fields in JSON and form bodies (`--keep-secrets` turns this off).
-  On replay a `REDACTED` response field matches any value. Give `verify` test values
-  for redacted request fields with `--secret password=test-pass` and test credentials
-  with `-H "Authorization: Bearer test"` (both repeatable). Secrets in other places (URLs, HTML, custom field
+  On replay a `REDACTED` response field matches any value. Give `verify` the test password
+  with `--secret password=test-pass`; cookies and tokens the login returns are carried on for you.
+  A token no response returned goes in `-H "Authorization: Bearer test"` (both repeatable). Secrets in other places (URLs, HTML, custom field
   names) are not caught, so record against staging.
 - An absolute `Location` pointing at the app itself is compared as a relative path.
-  Hosts inside bodies are compared as-is.
+  Hosts inside bodies are compared as-is, and absolute links in a page lead the browser out of the
+  recording proxy (`record` warns when it sees one).
+- One signed-in user per recording. For two users, record each into its own `--dir`.
+- WebSocket traffic is not compared.
 
 ## Support
 
