@@ -1,0 +1,182 @@
+# METHOD path [json|form body] [| Header: value]
+GET /
+GET /style.css
+GET /script.js
+GET /db
+GET /posts
+GET /posts/
+GET /POSTS
+GET /nope
+GET /posts/1
+GET /posts/1/
+GET /posts/4
+GET /posts/9001
+GET /posts/01
+GET /posts/abc
+GET /posts/%31
+GET /refs/abcd-1234
+GET /empty
+GET /empty/1
+GET /profile
+GET /profile/name
+GET /posts/1/comments
+GET /posts/1/comments?userId=2
+GET /posts/77/comments
+GET /posts/1/nope
+GET /posts/1/profile
+GET /posts/1/comments/1
+GET /users/1/comments
+GET /unknown/1/comments
+# filters
+GET /posts?author=Mina
+GET /posts?author=mina
+GET /posts?published=false
+GET /posts?views=9.5
+GET /posts?views=120&published=true
+GET /posts?id=1&id=3
+GET /posts?id[]=1&id[]=3
+GET /posts?meta.lang=de
+GET /posts?meta.score=10
+GET /posts?tags=go
+GET /posts?tags=go,http
+GET /posts?tags.0=go
+GET /posts?unknown=1
+GET /posts?author=
+GET /posts?title=Hello+Go
+GET /posts?title=Hello%20Go
+GET /users?tel=123
+GET /users?name[x]=Ada
+GET /posts?q=go
+GET /posts?q=HELLO
+GET /posts?q=
+GET /posts?q=0
+GET /posts?q=%C3%BC
+GET /posts?q=nothing-here
+GET /posts?q=go&author=Mina
+GET /posts?q=go&q=porting
+# operators
+GET /posts?views_gte=100
+GET /posts?views_lte=85
+GET /posts?views_gte=10&views_lte=120
+GET /posts?views_gte=abc
+GET /posts?views_gte=
+GET /posts?title_gte=N
+GET /users?tel_gte=1
+GET /posts?id_ne=1
+GET /posts?id_ne=1&id_ne=2
+GET /posts?author_ne=Mina
+GET /posts?title_like=hello
+GET /posts?title_like=^h
+GET /posts?title_like=^h.*o$&views_gte=1
+GET /posts?title_like=draft&title_like=route
+GET /posts?tags_like=go
+GET /posts?nothing_like=x
+GET /posts?meta.score_gte=5
+# sort
+GET /posts?_sort=views
+GET /posts?_sort=views&_order=desc
+GET /posts?_sort=views&_order=DESC
+GET /posts?_sort=title
+GET /posts?_sort=author,views&_order=desc,asc
+GET /posts?_sort=author,views&_order=asc
+GET /posts?_sort=meta.score
+GET /posts?_sort=meta.score&_order=desc
+GET /posts?_sort=tags
+GET /posts?_sort=published&_order=desc
+GET /posts?_sort=missing
+GET /posts?_sort=
+GET /users?_sort=tel
+# slices and pages
+GET /list?_page=1
+GET /list?_page=2
+GET /list?_page=3
+GET /list?_page=0
+GET /list?_page=x
+GET /list?_page=2&_limit=1
+GET /list?_page=2&_limit=5
+GET /list?_page=3&_limit=5
+GET /list?_page=1&_limit=100
+GET /list?_page=2&_limit=x
+GET /list?_limit=5&_page=2&_sort=id&_order=desc
+GET /list?_limit=3
+GET /list?_limit=0
+GET /list?_limit=x
+GET /list?_start=2&_limit=3
+GET /list?_start=20&_limit=3
+GET /list?_end=3
+GET /list?_start=1&_end=3
+GET /list?_start=5&_end=3
+GET /list?_start=5
+GET /posts?author=Mina&_page=1&_limit=1
+GET /empty?_page=1
+GET /posts/1/comments?_page=1&_limit=1
+# relations
+GET /posts?_embed=comments
+GET /posts?_embed=comments&_embed=refs
+GET /posts/1?_embed=comments
+GET /posts/1?_embed=comments&_embed=refs
+GET /posts/1?_embed=nope
+GET /posts/3?_embed=comments
+GET /comments?_expand=post
+GET /comments?_expand=post&_expand=user
+GET /comments/1?_expand=post
+GET /comments/1?_expand=nope
+GET /comments/1?_expand=user&_embed=refs
+GET /refs?_expand=post&_expand=user
+GET /comments?userId=1&_expand=post&_sort=id&_order=desc&_limit=1
+# headers, JSONP, CORS
+GET /posts/1 | Origin: http://example.com
+GET /posts/2?callback=cb
+GET /posts?callback=my.fn&_limit=1
+GET /posts/2?callback=<b>x
+GET /empty?callback=cb
+GET /posts/1?_delay=20
+HEAD /posts
+HEAD /posts/9001
+OPTIONS /posts | Origin: http://example.com | Access-Control-Request-Method: PATCH | Access-Control-Request-Headers: content-type,x-a
+OPTIONS /nope
+# writes, in order: each one changes what the next ones see
+POST /posts json {"title":"New","views":1,"nested":{"a":[1,{"b":null}],"e":{},"l":[]}}
+GET /posts/6
+POST /posts form title=From+a+form&views=3
+POST /posts json {"id":50,"title":"Own id"}
+POST /posts json {"title":"After 50"}
+POST /posts json {"id":0,"title":"Falsy id"}
+POST /posts
+POST /posts json {"broken":
+POST /posts json "just a string"
+POST /posts json
+POST /posts json {"b":1,"2":"two","1":"one","big":1e21,"small":0.0000001,"exact":9007199254740993,"neg":-0,"esc":"\u2028 \" \\ / \t \u0001 <b>&"}
+GET /posts?_sort=id&_order=desc&_limit=4
+POST /posts/1/comments json {"body":"nested"}
+GET /posts/1/comments
+GET /posts/1?_embed=comments
+POST /empty json {"first":true}
+GET /empty
+POST /refs json {"id":"custom","postId":2}
+POST /profile json {"name":"replaced"}
+GET /profile
+PATCH /profile json {"theme":"light","name":"patched"}
+PUT /profile json {"only":"this"}
+GET /profile
+DELETE /profile
+PUT /posts/2 json {"title":"Replaced"}
+PUT /posts/2 json {"title":"Replaced","id":999,"z":1}
+GET /posts/2
+PUT /posts/9001 json {"title":"no"}
+PUT /posts json {"title":"no"}
+PATCH /posts/3 json {"title":"Patched","id":999,"added":[true]}
+PATCH /posts/3 form title=Form+patch
+PATCH /posts/9001 json {"a":1}
+POST /posts/3 json {"a":1}
+POST /posts/3 json {"title":"Via override"} | X-HTTP-Method-Override: PATCH
+POST /nope json {"a":1}
+DELETE /posts/9001
+DELETE /posts/1
+GET /comments
+GET /refs
+GET /posts/1
+DELETE /posts/1
+DELETE /users/3
+DELETE /comments/2
+GET /db

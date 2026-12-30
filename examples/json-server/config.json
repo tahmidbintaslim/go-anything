@@ -1,0 +1,8 @@
+{
+  "compare_headers": [
+    "Content-Type", "Location", "Link", "X-Total-Count", "ETag", "Vary", "Cache-Control", "Pragma", "Expires",
+    "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials", "Access-Control-Expose-Headers",
+    "Access-Control-Allow-Methods", "Access-Control-Allow-Headers", "X-Content-Type-Options"
+  ],
+  "masks": ["(?s)(duplicate id|SyntaxError: ).*"]
+}

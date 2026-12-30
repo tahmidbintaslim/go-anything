@@ -1,0 +1,27 @@
+{
+  "posts": [
+    { "id": 1, "title": "Hello Go", "author": "Mina", "views": 120, "tags": ["go", "http"], "published": true },
+    { "id": 2, "title": "Moving one route", "author": "Omar", "views": 85, "tags": ["porting"], "published": true },
+    { "id": 3, "title": "Draft: caching <notes> & more", "author": "Mina", "views": 0, "tags": [], "published": false },
+    { "id": 4, "title": "Überraschung ☕", "author": "Lena", "views": 9.5, "tags": ["unicode"], "published": true, "meta": { "lang": "de", "score": 4 } },
+    { "id": 5, "title": "hello again", "author": null, "views": 1200, "tags": ["go"], "published": true, "meta": { "lang": "en", "score": 10 } }
+  ],
+  "comments": [
+    { "id": 1, "body": "nice", "postId": 1, "userId": 1 },
+    { "id": 2, "body": "Works for me", "postId": 1, "userId": 2 },
+    { "id": 3, "body": "typo in step 2", "postId": 2, "userId": 1 },
+    { "id": 4, "body": "NICE work", "postId": 5, "userId": 3 }
+  ],
+  "users": [
+    { "id": 1, "name": "Ada", "tel": "0123" },
+    { "id": 2, "name": "Bo", "tel": "123" },
+    { "id": 3, "name": "Cy", "tel": "99" }
+  ],
+  "list": [
+    { "id": 1 }, { "id": 2 }, { "id": 3 }, { "id": 4 }, { "id": 5 }, { "id": 6 }, { "id": 7 }, { "id": 8 },
+    { "id": 9 }, { "id": 10 }, { "id": 11 }, { "id": 12 }, { "id": 13 }, { "id": 14 }, { "id": 15 }
+  ],
+  "refs": [{ "id": "abcd-1234", "url": "http://example.com", "postId": 1, "userId": 1 }],
+  "empty": [],
+  "profile": { "name": "typical", "theme": "dark" }
+}
